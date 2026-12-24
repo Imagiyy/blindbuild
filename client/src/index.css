@@ -1,3 +1,94 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #fff8ec;
+    background-image: radial-gradient(rgba(42, 37, 54, 0.08) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+    color: #231f2e;
+    font-family:
+      "Inter",
+      system-ui,
+      -apple-system,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Fredoka", ui-rounded, system-ui, sans-serif;
+  }
+
+  *:focus-visible {
+    outline: 3px solid #6d5df6;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card-chunky {
+    @apply bg-surface border-[3px] border-line rounded-chunky shadow-chunky;
+  }
+
+  .card-chunky-sm {
+    @apply bg-surface border-[2.5px] border-line rounded-2xl shadow-chunky-sm;
+  }
+
+  .btn-chunky {
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-5 py-2.5
+      font-display font-semibold text-base rounded-2xl border-[3px] border-line shadow-chunky-sm
+      transition-transform duration-100 select-none cursor-pointer
+      active:translate-y-[2px] active:shadow-chunky-pressed
+      disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 disabled:active:shadow-chunky-sm;
+  }
+
+  .btn-describer {
+    @apply btn-chunky bg-describer text-white hover:brightness-105;
+  }
+
+  .btn-builder {
+    @apply btn-chunky bg-builder text-white hover:brightness-105;
+  }
+
+  .btn-sunny {
+    @apply btn-chunky bg-sunny text-ink hover:brightness-105;
+  }
+
+  .btn-neutral {
+    @apply btn-chunky bg-surface text-ink hover:bg-canvas;
+  }
+
+  .btn-danger {
+    @apply btn-chunky bg-error text-white hover:brightness-105;
+  }
+
+  .input-chunky {
+    @apply min-h-[46px] px-4 py-2 bg-surface border-[2.5px] border-line rounded-xl text-ink
+      placeholder:text-ink-muted/60 font-medium focus:border-grape focus:outline-none focus:ring-2 focus:ring-grape/30;
+  }
+}
+
+/* Touch drag hygiene on builder canvas & tray */
+.touch-none-drag {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Reduced motion: disable bounce, float, pulse, confetti animations */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

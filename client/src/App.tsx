@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { ArtGallery } from "./pages/ArtGallery.js";
 import { Home } from "./pages/Home.js";
 import { Replay } from "./pages/Replay.js";
 import { Room } from "./pages/Room.js";
@@ -14,6 +15,7 @@ export function App() {
         <Route path="/teacher" element={<Teacher />} />
         <Route path="/teacher/:classId" element={<TeacherClass />} />
         <Route path="/replay/:roundId" element={<Replay />} />
+        <Route path="/dev/art" element={<ArtGallery />} />
       </Routes>
     </BrowserRouter>
   );
