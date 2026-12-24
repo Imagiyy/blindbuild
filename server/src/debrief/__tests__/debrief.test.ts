@@ -186,6 +186,16 @@ describe("templateDebrief", () => {
     }
   });
 
+  it("does not duplicate the item name when missing expected already starts with it", () => {
+    const err = makeError("missing", {
+      instanceId: "lamp_blue",
+      expected: "blue lamp against the back wall",
+      actual: "not placed",
+    });
+    const debrief = templateDebrief(makeInput([err]));
+    expect(debrief.items[0]?.tryInstead).toBe("There is a blue lamp against the back wall.");
+  });
+
   it("omits viHint when viHints is false", () => {
     const err = makeError("wrong_side");
     const debrief = templateDebrief(makeInput([err], [], { viHints: false }));

@@ -2,11 +2,23 @@
 
 **Say it so they can build it.** A two-player English speaking game where you only score if your partner actually understands your instructions.
 
-> **Status:** Hackathon MVP (Agora Edtech Sprint HCM, Dec 2026). Milestones M0–M1 are complete and tested: deterministic scoring, utterance attribution, 7 validated scenes, live Socket.IO rooms, reconnect handling, 31 original flat SVG object kinds, and role-filtered reveal flow. Voice capture (Web Speech API), LLM debrief wording, and the teacher dashboard are in active Wave 2 integration alongside this branch.
+> **Status:** Complete Hackathon MVP (**tag `m2`**, Agora Edtech Sprint HCM, Dec 2026). All 6 lanes (A–F) are merged, wired end-to-end, and passing **107/107** unit/integration tests + **3/3** Playwright E2E specs (including live WebSocket zero-target-leak security check).
 
-<!-- SCREENSHOT / GIF PLACEHOLDER: Record a 15s GIF of two side-by-side browser windows (Describer + Builder -> Reveal Overlay -> Debrief) after M2/M3 and save to docs/media/demo.gif, then replace this comment with ![Blind Build demo](docs/media/demo.gif). -->
+![Blind Build home screen](docs/screens/home.png)
 
-> _Demo GIF / screenshots placeholder:_ to be captured after voice, debrief cards, and teacher dashboard merge (Dec 27–28, 2026).
+## Screenshots
+
+| Live Describer + Voice/Typed Transcript            | Live Builder Board + Tray                      |
+| -------------------------------------------------- | ---------------------------------------------- |
+| ![Describer view](docs/screens/describer-live.png) | ![Builder view](docs/screens/builder-live.png) |
+
+| Reveal Overlay + Debrief Mini-Diagrams                 | Teacher Dashboard (`SGN202` Demo Data)                   |
+| ------------------------------------------------------ | -------------------------------------------------------- |
+| ![Reveal and debrief](docs/screens/reveal-debrief.png) | ![Teacher dashboard](docs/screens/teacher-dashboard.png) |
+
+| Round Replay with Error Markers          |
+| ---------------------------------------- |
+| ![Round replay](docs/screens/replay.png) |
 
 ## Features
 
@@ -37,7 +49,12 @@ Open:
 - Add `?demo=1` to a room URL to shorten the round timer to 90s and show the Demo badge.
 - Add `?mock=1` (or set `VITE_MOCK=1`) to preview client UI phases without a live partner.
 
-To run the production build locally on one port:
+- `npm run seed:demo && npm start` → open `http://localhost:3000`
+- Demo teacher dashboard: `http://localhost:3000/teacher/demo-saigon-english-centre?key=demo-saigon-english-2026`
+- Sample replay: `http://localhost:3000/replay/demo-round-13?key=demo-saigon-english-2026`
+- `npm run -w server debrief:try` → inspect debrief wording on 5 golden round fixtures
+
+To run the production build locally on one port without demo seed data:
 
 ```bash
 npm run build
@@ -103,8 +120,8 @@ flowchart LR
 ### Workspace layout
 
 - `shared/` — shared TypeScript types, Zod schemas, Socket.IO event contract, 31-kind object catalog, 7 scene JSON files, deterministic scoring engine, and utterance attribution.
-- `server/` — Express HTTP server, Socket.IO game controller, room state machine, build validator, role filtering, SQLite repository, `/api/rounds/:id` replay route, and debrief fallback wrapper.
-- `client/` — React 18 SPA with React Router, Zustand store, `<RoomCanvas>` renderer, original SVG art library, reveal sequence (`framer-motion`), and i18n/VI hints.
+- `server/` — Express HTTP server, Socket.IO game controller, room state machine, build validator, role filtering, SQLite repository, `/api/rounds/:id` replay route, `/api/teacher/*` dashboard API, `scripts/seedDemo.ts`, and `debrief/` (Anthropic SDK + template fallback + golden fixtures).
+- `client/` — React 18 SPA with React Router, Zustand store, `<RoomCanvas>` renderer, original SVG art library, reveal sequence (`framer-motion`), `speech/` (Web Speech API + typed fallback), `debrief/` cards, `teacher/` dashboard + replay views, and i18n/VI hints.
 - `e2e/` — Playwright end-to-end tests covering a full round, WebSocket target-leak prevention, and mid-round reconnect recovery.
 
 ## Scoring & attribution

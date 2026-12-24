@@ -81,10 +81,14 @@ const ERROR_COPY: Record<ErrorType, ErrorTemplateCopy> = {
   missing: {
     whatHappened: (builderName, itemName) =>
       `${builderName} never placed the ${itemName} on the board.`,
-    defaultTryInstead: (itemName, err) =>
-      err.expected
-        ? `There is a ${itemName} ${err.expected}.`
-        : `There is a ${itemName} in the room.`,
+    defaultTryInstead: (itemName, err) => {
+      if (!err.expected) return `There is a ${itemName} in the room.`;
+      const expected = err.expected.trim();
+      if (expected.toLowerCase().startsWith(itemName.toLowerCase())) {
+        return `There is a ${expected}.`;
+      }
+      return `There is a ${itemName} ${expected}.`;
+    },
     defaultWhy: (level) =>
       level === "A2"
         ? "Count every object in the picture so none get left out."

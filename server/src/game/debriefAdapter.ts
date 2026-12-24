@@ -52,12 +52,16 @@ function buildTemplateDebrief(input: DebriefInput): Debrief {
         ? "Clear place words help your partner pick the right spot."
         : "Using an anchor and direction removes guesswork.");
 
+    const label = err.instanceId.replace(/_\d+$/, "").replaceAll("_", " ");
+    const whatHappened =
+      err.type === "wrong_color"
+        ? `${input.builderName} picked the ${err.actual} instead of the ${err.expected}.`
+        : `${input.builderName} placed ${label} ${err.actual}, expected ${err.expected}.`;
+
     return {
       errorId: err.id,
       said: clampText(quote),
-      whatHappened: clampText(
-        `${input.builderName} placed ${err.instanceId.replaceAll("_", " ")} ${err.actual}, expected ${err.expected}.`,
-      ),
+      whatHappened: clampText(whatHappened),
       tryInstead: clampText(tryInstead),
       why: clampText(why),
     };
@@ -116,7 +120,7 @@ function sanitizeDebrief(candidate: Debrief, input: DebriefInput): Debrief {
 
 /**
  * Generates a validated Debrief with an 8s timeout and deterministic template fallback.
- * TODO(integration): Wire Lane D's `server/src/debrief` provider here once merged.
+ * `createBlindBuildServer` wires Lane D's `generateDebrief` provider by default.
  */
 export async function generateDebriefWithFallback(
   input: DebriefInput,
