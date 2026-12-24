@@ -1,0 +1,96 @@
+{
+  "id": "classroom_a2",
+  "title": "Class 2B",
+  "theme": "classroom",
+  "level": "A2",
+  "grid": { "cols": 10, "rows": 8 },
+  "fixtures": [
+    { "id": "board_1", "kind": "board", "x": 3, "y": 0, "w": 4, "h": 1 },
+    { "id": "window_1", "kind": "window", "x": 0, "y": 2, "w": 1, "h": 3 },
+    { "id": "door_1", "kind": "door", "x": 8, "y": 7, "w": 2, "h": 1 }
+  ],
+  "target": [
+    {
+      "id": "teacher_desk_1",
+      "kind": "teacher_desk",
+      "x": 3,
+      "y": 1,
+      "rotation": 0,
+      "color": "brown"
+    },
+    {
+      "id": "laptop_1",
+      "kind": "laptop",
+      "x": 4,
+      "y": 1,
+      "rotation": 180,
+      "color": "black",
+      "onTopOf": "teacher_desk_1"
+    },
+    {
+      "id": "student_desk_blue",
+      "kind": "student_desk",
+      "x": 2,
+      "y": 4,
+      "rotation": 180,
+      "color": "blue"
+    },
+    {
+      "id": "student_desk_brown",
+      "kind": "student_desk",
+      "x": 6,
+      "y": 4,
+      "rotation": 180,
+      "color": "brown"
+    },
+    {
+      "id": "chair_blue",
+      "kind": "chair",
+      "x": 2,
+      "y": 5,
+      "rotation": 180,
+      "color": "blue"
+    },
+    {
+      "id": "chair_red",
+      "kind": "chair",
+      "x": 6,
+      "y": 5,
+      "rotation": 180,
+      "color": "red"
+    },
+    {
+      "id": "bin_1",
+      "kind": "bin",
+      "x": 8,
+      "y": 1,
+      "rotation": 0,
+      "color": "green"
+    }
+  ],
+  "tray": [
+    { "kind": "teacher_desk", "color": "brown", "count": 1 },
+    { "kind": "laptop", "color": "black", "count": 1 },
+    { "kind": "laptop", "color": "white", "count": 1 },
+    { "kind": "student_desk", "color": "blue", "count": 1 },
+    { "kind": "student_desk", "color": "brown", "count": 1 },
+    { "kind": "student_desk", "color": "white", "count": 1 },
+    { "kind": "chair", "color": "blue", "count": 1 },
+    { "kind": "chair", "color": "red", "count": 1 },
+    { "kind": "chair", "color": "green", "count": 1 },
+    { "kind": "bin", "color": "green", "count": 1 },
+    { "kind": "bin", "color": "black", "count": 1 },
+    { "kind": "cup", "color": "red", "count": 1 },
+    { "kind": "plant", "count": 1 }
+  ],
+  "vocabFocus": ["in front of", "behind", "between", "facing the board", "in the corner", "blue"],
+  "timeLimitSec": 300,
+  "hintsVi": {
+    "in front of": "ở phía trước",
+    "behind": "ở phía sau",
+    "between": "ở giữa",
+    "facing the board": "quay mặt về phía bảng",
+    "in the corner": "ở trong góc",
+    "blue": "màu xanh dương"
+  }
+}

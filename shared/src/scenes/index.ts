@@ -2,7 +2,12 @@ import { CATALOG, getRotatedFootprint } from "../catalog.js";
 import { SceneSchema } from "../schemas.js";
 import type { Placement, Scene } from "../types.js";
 import bedroomA2Json from "./bedroom_a2.json" with { type: "json" };
+import classroomA2Json from "./classroom_a2.json" with { type: "json" };
+import hotelLobbyB1Json from "./hotel_lobby_b1.json" with { type: "json" };
+import kitchenB1Json from "./kitchen_b1.json" with { type: "json" };
+import livingB1Json from "./living_b1.json" with { type: "json" };
 import tutorialJson from "./tutorial.json" with { type: "json" };
+import wardB2Json from "./ward_b2.json" with { type: "json" };
 
 export interface SceneValidationResult {
   ok: boolean;
@@ -142,6 +147,11 @@ function loadScene(raw: unknown, label: string): Scene {
 export const SCENES: Scene[] = [
   loadScene(tutorialJson, "tutorial"),
   loadScene(bedroomA2Json, "bedroom_a2"),
+  loadScene(classroomA2Json, "classroom_a2"),
+  loadScene(kitchenB1Json, "kitchen_b1"),
+  loadScene(livingB1Json, "living_b1"),
+  loadScene(hotelLobbyB1Json, "hotel_lobby_b1"),
+  loadScene(wardB2Json, "ward_b2"),
 ];
 
 export const SCENES_BY_ID: Record<string, Scene> = Object.fromEntries(

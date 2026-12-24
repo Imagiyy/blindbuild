@@ -14,6 +14,16 @@ Append-only log of architecture, product, and content decisions.
 - **Contract v1 (`events.ts`):** `RoomStatePayload`, `RoomSceneView`, `BuildStatePayload` (with optional `placements` + `placedCount` so describers only receive the count), and `room:create` ack (optional `playerId`) live in `shared/src/events.ts`, keeping `shared/src/types.ts` identical to `BUILD_BRIEF.md` §6.
 - **Fixture overlap rule:** `validateScene()` allows placements on top of `rug` fixtures, and rejects overlaps with solid fixtures (`door`, `window`, `wall_shelf`, `board`).
 
+## 2026-12-24 — Lane C (Scoring, Attribution, Scenes)
+
+- **Swap refinement in `matchInstances`:** After exact `(kind, color)` matching and `kind`-only fallback, pairwise swap refinement exchanges two matched same-kind pairs if both crossed Chebyshev distances are `<= 1` and strictly lower total distance. This ensures swapping red/blue lamps (even at opposite sides of the room) emits two `wrong_color` errors per BUILD_BRIEF §9.7 without misclassifying a whole-room mirror as `wrong_color`.
+- **Rotation symmetry check:** Objects with `orientable: false` (`lamp`, `plant`, `table`, `cup`, `bin`, `iv_stand`, `clock`, `ball`, `rug`) never emit `wrong_rotation`. Objects with `orientable: true` (including `1×1` items such as `chair`, `armchair`, `cat`, `laptop`, `fridge`) check exact facing rotation mod 360 so facing errors in `bedroom_a2`, `classroom_a2`, and `living_b1` remain teachable.
+- **Greedy tie-breaking:** When a same-kind group exceeds the brute-force limit (`>4` matched items or pool `>6`), the greedy fallback breaks Chebyshev ties by Euclidean center distance so shifted rows don't steal diagonal matches.
+- **Relations & severity tuning:** `computeRelations` emits `horizontal`/`depth` for both nearest anchors plus positive `adjacent`/`support`/`between` relations (omitting trivial `adjacent: "no"` / `support: "no"` to avoid inflating `relationScore`). Unexpected stacking emits `wrong_support`. Error severity follows §9.5 (`missing`/`wrong_color`/`d>=3` → 3; `wrong_side`/`wrong_depth`/`wrong_support`/`d=2` → 2; `wrong_rotation`/`d=1`/`extra` → 1).
+- **`living_b1` theme placeholder:** Frozen `contract-v1` defines `SceneTheme` as `"bedroom" | "classroom" | "kitchen" | "hotel_lobby" | "hospital_ward" | "office"` (no `"living_room"`). `living_b1.json` uses `"office"` to pass `SceneSchema` without editing `types.ts`; requested `"living_room"` in `docs/HANDOFF.md`.
+- **Kitchen chair color:** `CATALOG.chair.colors` does not include `"yellow"`, so `kitchen_b1.json` uses a `"green"` chair (`chair_1`) to stay compliant with the catalog.
+- **Fairness sim results (`npm run -w shared sim`):** Followed exact §9.3–§9.4 formula with no ad-hoc overrides. All 5 invariants passed across all 7 scenes (perfect = 100; `rotate_orient` 94–98 ≥ `forget_item` 55–90; `single_mirror` ≥ `missing_main`; `swap_colors` 90–96 < 100; `shift_row` 75–82 ≥ `mirror_lr` 29–68). In symmetric layouts (`classroom_a2`, `hotel_lobby_b1`, `ward_b2`), a whole-room left/right mirror lands differently-colored twins directly on each other's spots, so matching reports `wrong_color` on those twins — geometrically accurate because color is their only difference.
+
 ## Pending verification (from BUILD_BRIEF §1)
 
 - Confirm on Devpost: demo video max length, public repo requirement, remote participant eligibility.
