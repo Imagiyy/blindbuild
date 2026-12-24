@@ -1,0 +1,156 @@
+{
+  "name": "Bedroom A2 — mirrored red lamp + extra bin (VI hints on)",
+  "sceneId": "bedroom_a2",
+  "describerName": "Linh",
+  "builderName": "Minh",
+  "viHints": true,
+  "utterances": [
+    {
+      "id": "u1",
+      "role": "describer",
+      "playerId": "p_linh",
+      "text": "Put the bed near the back wall on the left, facing the front door.",
+      "final": true,
+      "source": "speech",
+      "t": 4200,
+      "confidence": 0.94
+    },
+    {
+      "id": "u2",
+      "role": "describer",
+      "playerId": "p_linh",
+      "text": "Now put the red lamp beside the bed.",
+      "final": true,
+      "source": "speech",
+      "t": 12400,
+      "confidence": 0.92
+    },
+    {
+      "id": "u3",
+      "role": "builder",
+      "playerId": "p_minh",
+      "text": "Okay, next to the bed on the window side?",
+      "final": true,
+      "source": "speech",
+      "t": 16100,
+      "confidence": 0.89
+    },
+    {
+      "id": "u4",
+      "role": "describer",
+      "playerId": "p_linh",
+      "text": "Yes, by the bed! Then put the desk under the window and the blue lamp on top of the desk.",
+      "final": true,
+      "source": "speech",
+      "t": 24000,
+      "confidence": 0.95
+    },
+    {
+      "id": "u5",
+      "role": "describer",
+      "playerId": "p_linh",
+      "text": "Put the brown chair in front of the desk facing the back wall, and the plant in the far right corner.",
+      "final": true,
+      "source": "speech",
+      "t": 39500,
+      "confidence": 0.93
+    }
+  ],
+  "moves": [
+    {
+      "id": "m1",
+      "playerId": "p_minh",
+      "action": "place",
+      "instanceId": "bed_1",
+      "placement": { "id": "bed_1", "kind": "bed", "x": 1, "y": 1, "rotation": 0 },
+      "t": 8900
+    },
+    {
+      "id": "m2",
+      "playerId": "p_minh",
+      "action": "place",
+      "instanceId": "lamp_red",
+      "placement": {
+        "id": "lamp_red",
+        "kind": "lamp",
+        "x": 3,
+        "y": 1,
+        "rotation": 0,
+        "color": "red"
+      },
+      "t": 18500
+    },
+    {
+      "id": "m3",
+      "playerId": "p_minh",
+      "action": "place",
+      "instanceId": "desk_1",
+      "placement": { "id": "desk_1", "kind": "desk", "x": 5, "y": 1, "rotation": 0 },
+      "t": 29200
+    },
+    {
+      "id": "m4",
+      "playerId": "p_minh",
+      "action": "place",
+      "instanceId": "lamp_blue",
+      "placement": {
+        "id": "lamp_blue",
+        "kind": "lamp",
+        "x": 6,
+        "y": 1,
+        "rotation": 0,
+        "color": "blue",
+        "onTopOf": "desk_1"
+      },
+      "t": 34100
+    },
+    {
+      "id": "m5",
+      "playerId": "p_minh",
+      "action": "place",
+      "instanceId": "chair_1",
+      "placement": {
+        "id": "chair_1",
+        "kind": "chair",
+        "x": 5,
+        "y": 2,
+        "rotation": 180,
+        "color": "brown"
+      },
+      "t": 44000
+    },
+    {
+      "id": "m6",
+      "playerId": "p_minh",
+      "action": "place",
+      "instanceId": "plant_1",
+      "placement": { "id": "plant_1", "kind": "plant", "x": 8, "y": 1, "rotation": 0 },
+      "t": 49800
+    },
+    {
+      "id": "m7",
+      "playerId": "p_minh",
+      "action": "place",
+      "instanceId": "bin_1",
+      "placement": { "id": "bin_1", "kind": "bin", "x": 9, "y": 6, "rotation": 0 },
+      "t": 54200
+    }
+  ],
+  "finalBuild": [
+    { "id": "bed_1", "kind": "bed", "x": 1, "y": 1, "rotation": 0 },
+    { "id": "lamp_red", "kind": "lamp", "x": 3, "y": 1, "rotation": 0, "color": "red" },
+    { "id": "desk_1", "kind": "desk", "x": 5, "y": 1, "rotation": 0 },
+    {
+      "id": "lamp_blue",
+      "kind": "lamp",
+      "x": 6,
+      "y": 1,
+      "rotation": 0,
+      "color": "blue",
+      "onTopOf": "desk_1"
+    },
+    { "id": "chair_1", "kind": "chair", "x": 5, "y": 2, "rotation": 180, "color": "brown" },
+    { "id": "plant_1", "kind": "plant", "x": 8, "y": 1, "rotation": 0 },
+    { "id": "bin_1", "kind": "bin", "x": 9, "y": 6, "rotation": 0 }
+  ]
+}

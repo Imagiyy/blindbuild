@@ -1,0 +1,222 @@
+{
+  "name": "Hotel Lobby B1 — >4 mixed errors (tests severity sort + cap at 4)",
+  "sceneId": "hotel_lobby_b1",
+  "describerName": "Mai",
+  "builderName": "Khoa",
+  "viHints": true,
+  "utterances": [
+    {
+      "id": "u1",
+      "role": "describer",
+      "playerId": "p_mai",
+      "text": "The brown reception desk is under the window with the black laptop on top.",
+      "final": true,
+      "source": "speech",
+      "t": 5200,
+      "confidence": 0.94
+    },
+    {
+      "id": "u2",
+      "role": "describer",
+      "playerId": "p_mai",
+      "text": "Put the yellow lamp near the reception desk and the blue armchair on the right wall facing left.",
+      "final": true,
+      "source": "speech",
+      "t": 17300,
+      "confidence": 0.91
+    },
+    {
+      "id": "u3",
+      "role": "describer",
+      "playerId": "p_mai",
+      "text": "Put the green sofa somewhere along the left wall and the red suitcase near the front left.",
+      "final": true,
+      "source": "speech",
+      "t": 31800,
+      "confidence": 0.9
+    },
+    {
+      "id": "u4",
+      "role": "describer",
+      "playerId": "p_mai",
+      "text": "The blue suitcase sits on the right side of the rug.",
+      "final": true,
+      "source": "speech",
+      "t": 44200,
+      "confidence": 0.93
+    }
+  ],
+  "moves": [
+    {
+      "id": "m1",
+      "playerId": "p_khoa",
+      "action": "place",
+      "instanceId": "reception_desk_1",
+      "placement": {
+        "id": "reception_desk_1",
+        "kind": "reception_desk",
+        "x": 3,
+        "y": 1,
+        "rotation": 0,
+        "color": "brown"
+      },
+      "t": 9500
+    },
+    {
+      "id": "m2",
+      "playerId": "p_khoa",
+      "action": "place",
+      "instanceId": "laptop_1",
+      "placement": {
+        "id": "laptop_1",
+        "kind": "laptop",
+        "x": 4,
+        "y": 1,
+        "rotation": 180,
+        "color": "black",
+        "onTopOf": "reception_desk_1"
+      },
+      "t": 12400
+    },
+    {
+      "id": "m3",
+      "playerId": "p_khoa",
+      "action": "place",
+      "instanceId": "lamp_yellow",
+      "placement": {
+        "id": "lamp_yellow",
+        "kind": "lamp",
+        "x": 6,
+        "y": 1,
+        "rotation": 0,
+        "color": "yellow"
+      },
+      "t": 22000
+    },
+    {
+      "id": "m4",
+      "playerId": "p_khoa",
+      "action": "place",
+      "instanceId": "armchair_1",
+      "placement": {
+        "id": "armchair_1",
+        "kind": "armchair",
+        "x": 8,
+        "y": 3,
+        "rotation": 270,
+        "color": "blue"
+      },
+      "t": 26500
+    },
+    {
+      "id": "m5",
+      "playerId": "p_khoa",
+      "action": "place",
+      "instanceId": "sofa_1",
+      "placement": {
+        "id": "sofa_1",
+        "kind": "sofa",
+        "x": 0,
+        "y": 5,
+        "rotation": 90,
+        "color": "green"
+      },
+      "t": 35900
+    },
+    {
+      "id": "m6",
+      "playerId": "p_khoa",
+      "action": "place",
+      "instanceId": "suitcase_red",
+      "placement": {
+        "id": "suitcase_red",
+        "kind": "suitcase",
+        "x": 2,
+        "y": 2,
+        "rotation": 0,
+        "color": "red"
+      },
+      "t": 40100
+    },
+    {
+      "id": "m7",
+      "playerId": "p_khoa",
+      "action": "place",
+      "instanceId": "suitcase_blue",
+      "placement": {
+        "id": "suitcase_blue",
+        "kind": "suitcase",
+        "x": 7,
+        "y": 4,
+        "rotation": 0,
+        "color": "blue"
+      },
+      "t": 48900
+    },
+    {
+      "id": "m8",
+      "playerId": "p_khoa",
+      "action": "place",
+      "instanceId": "cup_1",
+      "placement": {
+        "id": "cup_1",
+        "kind": "cup",
+        "x": 5,
+        "y": 1,
+        "rotation": 0,
+        "color": "white",
+        "onTopOf": "reception_desk_1"
+      },
+      "t": 53000
+    },
+    {
+      "id": "m9",
+      "playerId": "p_khoa",
+      "action": "place",
+      "instanceId": "bin_1",
+      "placement": {
+        "id": "bin_1",
+        "kind": "bin",
+        "x": 9,
+        "y": 6,
+        "rotation": 0,
+        "color": "black"
+      },
+      "t": 56400
+    }
+  ],
+  "finalBuild": [
+    {
+      "id": "reception_desk_1",
+      "kind": "reception_desk",
+      "x": 3,
+      "y": 1,
+      "rotation": 0,
+      "color": "brown"
+    },
+    {
+      "id": "laptop_1",
+      "kind": "laptop",
+      "x": 4,
+      "y": 1,
+      "rotation": 180,
+      "color": "black",
+      "onTopOf": "reception_desk_1"
+    },
+    { "id": "lamp_yellow", "kind": "lamp", "x": 6, "y": 1, "rotation": 0, "color": "yellow" },
+    { "id": "armchair_1", "kind": "armchair", "x": 8, "y": 3, "rotation": 270, "color": "blue" },
+    { "id": "sofa_1", "kind": "sofa", "x": 0, "y": 5, "rotation": 90, "color": "green" },
+    { "id": "suitcase_red", "kind": "suitcase", "x": 2, "y": 2, "rotation": 0, "color": "red" },
+    { "id": "suitcase_blue", "kind": "suitcase", "x": 7, "y": 4, "rotation": 0, "color": "blue" },
+    {
+      "id": "cup_1",
+      "kind": "cup",
+      "x": 5,
+      "y": 1,
+      "rotation": 0,
+      "color": "white",
+      "onTopOf": "reception_desk_1"
+    },
+    { "id": "bin_1", "kind": "bin", "x": 9, "y": 6, "rotation": 0, "color": "black" }
+  ]
+}

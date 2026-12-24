@@ -1,0 +1,188 @@
+{
+  "name": "Kitchen B1 — cup on floor + wrong cup color (VI hints off)",
+  "sceneId": "kitchen_b1",
+  "describerName": "Trang",
+  "builderName": "Duc",
+  "viHints": false,
+  "utterances": [
+    {
+      "id": "u1",
+      "role": "describer",
+      "playerId": "p_trang",
+      "text": "Against the back wall from left to right: white fridge, white sink, black stove, and black bin in the corner.",
+      "final": true,
+      "source": "speech",
+      "t": 6100,
+      "confidence": 0.96
+    },
+    {
+      "id": "u2",
+      "role": "describer",
+      "playerId": "p_trang",
+      "text": "Put the brown table near the middle left, with the green chair to the left of the table facing right.",
+      "final": true,
+      "source": "speech",
+      "t": 19800,
+      "confidence": 0.94
+    },
+    {
+      "id": "u3",
+      "role": "describer",
+      "playerId": "p_trang",
+      "text": "Put the red cup by the table and another cup on the bottom right corner of the table.",
+      "final": true,
+      "source": "typed",
+      "t": 33400
+    },
+    {
+      "id": "u4",
+      "role": "builder",
+      "playerId": "p_duc",
+      "text": "Wait, which color cup on the table corner?",
+      "final": true,
+      "source": "typed",
+      "t": 38900
+    }
+  ],
+  "moves": [
+    {
+      "id": "m1",
+      "playerId": "p_duc",
+      "action": "place",
+      "instanceId": "fridge_1",
+      "placement": {
+        "id": "fridge_1",
+        "kind": "fridge",
+        "x": 1,
+        "y": 1,
+        "rotation": 0,
+        "color": "white"
+      },
+      "t": 9000
+    },
+    {
+      "id": "m2",
+      "playerId": "p_duc",
+      "action": "place",
+      "instanceId": "sink_1",
+      "placement": {
+        "id": "sink_1",
+        "kind": "sink",
+        "x": 3,
+        "y": 1,
+        "rotation": 0,
+        "color": "white"
+      },
+      "t": 11500
+    },
+    {
+      "id": "m3",
+      "playerId": "p_duc",
+      "action": "place",
+      "instanceId": "stove_1",
+      "placement": {
+        "id": "stove_1",
+        "kind": "stove",
+        "x": 6,
+        "y": 1,
+        "rotation": 0,
+        "color": "black"
+      },
+      "t": 14100
+    },
+    {
+      "id": "m4",
+      "playerId": "p_duc",
+      "action": "place",
+      "instanceId": "bin_1",
+      "placement": {
+        "id": "bin_1",
+        "kind": "bin",
+        "x": 8,
+        "y": 1,
+        "rotation": 0,
+        "color": "black"
+      },
+      "t": 16800
+    },
+    {
+      "id": "m5",
+      "playerId": "p_duc",
+      "action": "place",
+      "instanceId": "table_1",
+      "placement": {
+        "id": "table_1",
+        "kind": "table",
+        "x": 2,
+        "y": 4,
+        "rotation": 0,
+        "color": "brown"
+      },
+      "t": 24300
+    },
+    {
+      "id": "m6",
+      "playerId": "p_duc",
+      "action": "place",
+      "instanceId": "chair_1",
+      "placement": {
+        "id": "chair_1",
+        "kind": "chair",
+        "x": 1,
+        "y": 4,
+        "rotation": 90,
+        "color": "green"
+      },
+      "t": 27600
+    },
+    {
+      "id": "m7",
+      "playerId": "p_duc",
+      "action": "place",
+      "instanceId": "cup_red",
+      "placement": {
+        "id": "cup_red",
+        "kind": "cup",
+        "x": 4,
+        "y": 4,
+        "rotation": 0,
+        "color": "red"
+      },
+      "t": 36200
+    },
+    {
+      "id": "m8",
+      "playerId": "p_duc",
+      "action": "place",
+      "instanceId": "cup_green",
+      "placement": {
+        "id": "cup_green",
+        "kind": "cup",
+        "x": 3,
+        "y": 5,
+        "rotation": 0,
+        "color": "green",
+        "onTopOf": "table_1"
+      },
+      "t": 43800
+    }
+  ],
+  "finalBuild": [
+    { "id": "fridge_1", "kind": "fridge", "x": 1, "y": 1, "rotation": 0, "color": "white" },
+    { "id": "sink_1", "kind": "sink", "x": 3, "y": 1, "rotation": 0, "color": "white" },
+    { "id": "stove_1", "kind": "stove", "x": 6, "y": 1, "rotation": 0, "color": "black" },
+    { "id": "bin_1", "kind": "bin", "x": 8, "y": 1, "rotation": 0, "color": "black" },
+    { "id": "table_1", "kind": "table", "x": 2, "y": 4, "rotation": 0, "color": "brown" },
+    { "id": "chair_1", "kind": "chair", "x": 1, "y": 4, "rotation": 90, "color": "green" },
+    { "id": "cup_red", "kind": "cup", "x": 4, "y": 4, "rotation": 0, "color": "red" },
+    {
+      "id": "cup_green",
+      "kind": "cup",
+      "x": 3,
+      "y": 5,
+      "rotation": 0,
+      "color": "green",
+      "onTopOf": "table_1"
+    }
+  ]
+}

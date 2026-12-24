@@ -9,9 +9,11 @@
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "debrief:try": "tsx src/debrief/tryDebrief.ts",
     "seed:demo": "node -e \"console.log('seed:demo will be implemented by Lane E');\""
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@bb/shared": "*",
     "better-sqlite3": "^13.2.0",
     "dotenv": "^16.4.7",
