@@ -1,4 +1,22 @@
-import type { ObjectKind } from "./types.js";
+import type { Fixture, ObjectKind } from "./types.js";
+
+/** Human-readable labels for scene fixtures used in relations and error messages. */
+export const FIXTURE_LABELS: Record<Fixture["kind"], string> = {
+  door: "door",
+  window: "window",
+  rug: "rug",
+  wall_shelf: "wall shelf",
+  board: "board",
+};
+
+/** Synonyms for fixtures so utterance attribution catches everyday phrasing. */
+export const FIXTURE_SYNONYMS: Record<Fixture["kind"], string[]> = {
+  door: ["doorway", "entrance", "entryway"],
+  window: ["windows"],
+  rug: ["carpet", "mat", "area rug"],
+  wall_shelf: ["shelf", "shelves", "wall rack"],
+  board: ["blackboard", "whiteboard", "chalkboard"],
+};
 
 /**
  * Rotation convention (top-down view, row 0 = back wall, highest row = front/door):

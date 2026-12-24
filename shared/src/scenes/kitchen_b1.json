@@ -1,0 +1,105 @@
+{
+  "id": "kitchen_b1",
+  "title": "Sunny Kitchen",
+  "theme": "kitchen",
+  "level": "B1",
+  "grid": { "cols": 10, "rows": 8 },
+  "fixtures": [
+    { "id": "window_1", "kind": "window", "x": 0, "y": 2, "w": 1, "h": 2 },
+    { "id": "door_1", "kind": "door", "x": 4, "y": 7, "w": 2, "h": 1 },
+    { "id": "rug_1", "kind": "rug", "x": 6, "y": 3, "w": 3, "h": 2 }
+  ],
+  "target": [
+    {
+      "id": "fridge_1",
+      "kind": "fridge",
+      "x": 1,
+      "y": 1,
+      "rotation": 0,
+      "color": "white"
+    },
+    {
+      "id": "sink_1",
+      "kind": "sink",
+      "x": 3,
+      "y": 1,
+      "rotation": 0,
+      "color": "white"
+    },
+    {
+      "id": "stove_1",
+      "kind": "stove",
+      "x": 6,
+      "y": 1,
+      "rotation": 0,
+      "color": "black"
+    },
+    {
+      "id": "bin_1",
+      "kind": "bin",
+      "x": 8,
+      "y": 1,
+      "rotation": 0,
+      "color": "black"
+    },
+    {
+      "id": "table_1",
+      "kind": "table",
+      "x": 2,
+      "y": 4,
+      "rotation": 0,
+      "color": "brown"
+    },
+    {
+      "id": "cup_red",
+      "kind": "cup",
+      "x": 2,
+      "y": 4,
+      "rotation": 0,
+      "color": "red",
+      "onTopOf": "table_1"
+    },
+    {
+      "id": "cup_blue",
+      "kind": "cup",
+      "x": 3,
+      "y": 5,
+      "rotation": 0,
+      "color": "blue",
+      "onTopOf": "table_1"
+    },
+    {
+      "id": "chair_1",
+      "kind": "chair",
+      "x": 1,
+      "y": 4,
+      "rotation": 90,
+      "color": "green"
+    }
+  ],
+  "tray": [
+    { "kind": "fridge", "color": "white", "count": 1 },
+    { "kind": "fridge", "color": "red", "count": 1 },
+    { "kind": "sink", "color": "white", "count": 1 },
+    { "kind": "stove", "color": "black", "count": 1 },
+    { "kind": "bin", "color": "black", "count": 1 },
+    { "kind": "bin", "color": "green", "count": 1 },
+    { "kind": "table", "color": "brown", "count": 1 },
+    { "kind": "cup", "color": "red", "count": 1 },
+    { "kind": "cup", "color": "blue", "count": 1 },
+    { "kind": "cup", "color": "green", "count": 1 },
+    { "kind": "chair", "color": "green", "count": 1 },
+    { "kind": "chair", "color": "white", "count": 1 },
+    { "kind": "plant", "count": 1 }
+  ],
+  "vocabFocus": ["between", "opposite", "on top of", "next to", "facing right", "red"],
+  "timeLimitSec": 240,
+  "hintsVi": {
+    "between": "ở giữa",
+    "opposite": "đối diện",
+    "on top of": "ở trên",
+    "next to": "cạnh / kế bên",
+    "facing right": "quay mặt sang phải",
+    "red": "màu đỏ"
+  }
+}

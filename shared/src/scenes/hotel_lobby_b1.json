@@ -1,0 +1,112 @@
+{
+  "id": "hotel_lobby_b1",
+  "title": "Harbour Hotel Lobby",
+  "theme": "hotel_lobby",
+  "level": "B1",
+  "grid": { "cols": 10, "rows": 8 },
+  "fixtures": [
+    { "id": "window_1", "kind": "window", "x": 2, "y": 0, "w": 6, "h": 1 },
+    { "id": "door_1", "kind": "door", "x": 4, "y": 7, "w": 2, "h": 1 },
+    { "id": "rug_1", "kind": "rug", "x": 3, "y": 4, "w": 4, "h": 2 }
+  ],
+  "target": [
+    {
+      "id": "reception_desk_1",
+      "kind": "reception_desk",
+      "x": 3,
+      "y": 1,
+      "rotation": 0,
+      "color": "brown"
+    },
+    {
+      "id": "laptop_1",
+      "kind": "laptop",
+      "x": 4,
+      "y": 1,
+      "rotation": 180,
+      "color": "black",
+      "onTopOf": "reception_desk_1"
+    },
+    {
+      "id": "lamp_yellow",
+      "kind": "lamp",
+      "x": 5,
+      "y": 1,
+      "rotation": 0,
+      "color": "yellow",
+      "onTopOf": "reception_desk_1"
+    },
+    {
+      "id": "sofa_1",
+      "kind": "sofa",
+      "x": 0,
+      "y": 3,
+      "rotation": 90,
+      "color": "green"
+    },
+    {
+      "id": "armchair_1",
+      "kind": "armchair",
+      "x": 8,
+      "y": 3,
+      "rotation": 270,
+      "color": "blue"
+    },
+    {
+      "id": "suitcase_red",
+      "kind": "suitcase",
+      "x": 2,
+      "y": 4,
+      "rotation": 0,
+      "color": "red"
+    },
+    {
+      "id": "suitcase_blue",
+      "kind": "suitcase",
+      "x": 7,
+      "y": 4,
+      "rotation": 0,
+      "color": "blue"
+    },
+    {
+      "id": "plant_1",
+      "kind": "plant",
+      "x": 9,
+      "y": 1,
+      "rotation": 0
+    }
+  ],
+  "tray": [
+    { "kind": "reception_desk", "color": "brown", "count": 1 },
+    { "kind": "laptop", "color": "black", "count": 1 },
+    { "kind": "lamp", "color": "yellow", "count": 1 },
+    { "kind": "lamp", "color": "white", "count": 1 },
+    { "kind": "sofa", "color": "green", "count": 1 },
+    { "kind": "sofa", "color": "brown", "count": 1 },
+    { "kind": "armchair", "color": "blue", "count": 1 },
+    { "kind": "armchair", "color": "red", "count": 1 },
+    { "kind": "suitcase", "color": "red", "count": 1 },
+    { "kind": "suitcase", "color": "blue", "count": 1 },
+    { "kind": "suitcase", "color": "black", "count": 1 },
+    { "kind": "plant", "count": 1 },
+    { "kind": "cup", "color": "white", "count": 1 },
+    { "kind": "bin", "color": "black", "count": 1 }
+  ],
+  "vocabFocus": [
+    "straight ahead",
+    "to the left of",
+    "to the right of",
+    "opposite",
+    "on top of",
+    "beside the entrance"
+  ],
+  "timeLimitSec": 240,
+  "hintsVi": {
+    "straight ahead": "đi thẳng phía trước",
+    "to the left of": "bên trái của",
+    "to the right of": "bên phải của",
+    "opposite": "đối diện",
+    "on top of": "ở trên",
+    "beside the entrance": "cạnh lối vào"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "id": "ward_b2",
+  "title": "Ward 4 Handover",
+  "theme": "hospital_ward",
+  "level": "B2",
+  "grid": { "cols": 10, "rows": 8 },
+  "fixtures": [
+    { "id": "wall_shelf_1", "kind": "wall_shelf", "x": 0, "y": 0, "w": 2, "h": 1 },
+    { "id": "window_1", "kind": "window", "x": 2, "y": 0, "w": 6, "h": 1 },
+    { "id": "door_1", "kind": "door", "x": 4, "y": 7, "w": 2, "h": 1 }
+  ],
+  "target": [
+    {
+      "id": "hospital_bed_1",
+      "kind": "hospital_bed",
+      "x": 1,
+      "y": 1,
+      "rotation": 0,
+      "color": "white"
+    },
+    {
+      "id": "iv_stand_1",
+      "kind": "iv_stand",
+      "x": 0,
+      "y": 2,
+      "rotation": 0
+    },
+    {
+      "id": "hospital_bed_2",
+      "kind": "hospital_bed",
+      "x": 7,
+      "y": 1,
+      "rotation": 0,
+      "color": "blue"
+    },
+    {
+      "id": "iv_stand_2",
+      "kind": "iv_stand",
+      "x": 9,
+      "y": 2,
+      "rotation": 0
+    },
+    {
+      "id": "table_1",
+      "kind": "table",
+      "x": 4,
+      "y": 1,
+      "rotation": 0,
+      "color": "white"
+    },
+    {
+      "id": "laptop_1",
+      "kind": "laptop",
+      "x": 4,
+      "y": 1,
+      "rotation": 0,
+      "color": "white",
+      "onTopOf": "table_1"
+    },
+    {
+      "id": "cup_blue",
+      "kind": "cup",
+      "x": 5,
+      "y": 2,
+      "rotation": 0,
+      "color": "blue",
+      "onTopOf": "table_1"
+    },
+    {
+      "id": "chair_1",
+      "kind": "chair",
+      "x": 1,
+      "y": 5,
+      "rotation": 180,
+      "color": "green"
+    },
+    {
+      "id": "bin_1",
+      "kind": "bin",
+      "x": 8,
+      "y": 5,
+      "rotation": 0,
+      "color": "white"
+    }
+  ],
+  "tray": [
+    { "kind": "hospital_bed", "color": "white", "count": 1 },
+    { "kind": "hospital_bed", "color": "blue", "count": 1 },
+    { "kind": "iv_stand", "count": 3 },
+    { "kind": "table", "color": "white", "count": 1 },
+    { "kind": "laptop", "color": "white", "count": 1 },
+    { "kind": "laptop", "color": "black", "count": 1 },
+    { "kind": "cup", "color": "blue", "count": 1 },
+    { "kind": "cup", "color": "red", "count": 1 },
+    { "kind": "chair", "color": "green", "count": 1 },
+    { "kind": "chair", "color": "white", "count": 1 },
+    { "kind": "bin", "color": "white", "count": 1 },
+    { "kind": "bin", "color": "red", "count": 1 },
+    { "kind": "plant", "count": 1 }
+  ],
+  "vocabFocus": [
+    "between",
+    "to the left of",
+    "to the right of",
+    "at the foot of",
+    "facing the bed",
+    "on top of",
+    "white",
+    "blue"
+  ],
+  "timeLimitSec": 180,
+  "hintsVi": {
+    "between": "ở giữa",
+    "to the left of": "bên trái của",
+    "to the right of": "bên phải của",
+    "at the foot of": "ở cuối giường",
+    "facing the bed": "quay mặt về phía giường",
+    "on top of": "ở trên",
+    "white": "màu trắng",
+    "blue": "màu xanh dương"
+  }
+}
