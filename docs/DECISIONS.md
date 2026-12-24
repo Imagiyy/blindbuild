@@ -17,3 +17,12 @@ Append-only log of architecture, product, and content decisions.
 ## Pending verification (from BUILD_BRIEF §1)
 
 - Confirm on Devpost: demo video max length, public repo requirement, remote participant eligibility.
+
+## 2026-12-24 — Lane A
+
+- **Room & class code alphabets:** Room codes use 4 unambiguous uppercase letters (`ABCDEFGHJKLMNPQRSTUVWXYZ`, no `O`/`I`/`0`/`1`). Class codes use 6 unambiguous uppercase alphanumeric characters (no `O`/`I`/`0`/`1`).
+- **Support item mutation guard:** Removing a supporting object with items stacked `onTopOf` it returns `HAS_STACKED_ITEM`, and moving/rotating it so a stacked child falls outside its footprint returns `STACKED_ITEM_OUTSIDE`, keeping `MoveEvent` strictly 1:1 with a single `instanceId`.
+- **Public replay redaction:** When `GET /api/rounds/:id` lacks a matching participant `playerId` or valid `teacherKey` (header or query), it returns `transcriptIncluded: false` and strips `utterances`, `evidence[].quotes`, `debrief.praise`, and `debrief.items[].said`.
+- **SQLite `players.created_at`:** Added `created_at INTEGER NOT NULL DEFAULT 0` to `players` so inserts both with and without timestamps work cleanly.
+- **Server factory (`app.ts`):** Extracted `createBlindBuildServer(options)` from `server/src/index.ts` so integration tests bind cleanly to port `0` with `:memory:` SQLite and fast configurable timer intervals.
+- **Transcript state in `store.ts`:** `transcript` keeps final utterances sorted by server-stamped `t` plus the latest interim utterance per `playerId` (replaced in-place and removed once final arrives), so UI components can render grey live interims directly from `transcript` while `selectFinalTranscript` filters finals only.
