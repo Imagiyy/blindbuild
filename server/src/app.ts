@@ -14,8 +14,10 @@ import express, { type Express } from "express";
 import { Server } from "socket.io";
 import type { z } from "zod";
 import { createRoundsRouter } from "./api/rounds.js";
+import { createTeacherRouter } from "./api/teacher.js";
 import { createRepository, openDatabase, type Repository } from "./db/sqlite.js";
 import { DEFAULT_DB_PATH } from "./db/index.js";
+import { generateDebrief } from "./debrief/index.js";
 import { type DebriefProvider } from "./game/debriefAdapter.js";
 import { GameController } from "./game/gameController.js";
 
@@ -87,6 +89,7 @@ export function createBlindBuildServer(options: BlindBuildServerOptions = {}): B
   });
 
   app.use("/api/rounds", createRoundsRouter(repo));
+  app.use("/api/teacher", createTeacherRouter(repo));
 
   if (fs.existsSync(clientDist)) {
     app.use(express.static(clientDist));
@@ -115,7 +118,7 @@ export function createBlindBuildServer(options: BlindBuildServerOptions = {}): B
     gameTickMs: options.gameTickMs,
     pauseTimeoutMs: options.pauseTimeoutMs,
     debriefTimeoutMs: options.debriefTimeoutMs,
-    debriefProvider: options.debriefProvider,
+    debriefProvider: options.debriefProvider ?? generateDebrief,
     idleRoomTtlMs: options.idleRoomTtlMs,
     idleGcIntervalMs: options.idleGcIntervalMs,
   });

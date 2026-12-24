@@ -604,7 +604,7 @@ export function Room() {
             <section className="lg:col-span-5 card-chunky p-6 bg-surface flex flex-col items-center text-center gap-4">
               <div className="w-full flex items-center justify-between">
                 <span className="px-3 py-1 rounded-full bg-grape-soft text-grape font-display font-bold text-xs border border-grape/40">
-                  {UI_STRINGS.lobby.roundBadge(roomState.roundNo)}
+                  {UI_STRINGS.lobby.roundBadge(Math.max(1, roomState.roundNo))}
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-bold text-ink-muted">
                   <UsersIcon className="w-4 h-4" />

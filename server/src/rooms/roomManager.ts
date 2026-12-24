@@ -1,13 +1,14 @@
 import crypto from "node:crypto";
-import type {
-  Debrief,
-  Evidence,
-  MoveEvent,
-  Placement,
-  Role,
-  RoomPhase,
-  ScoreResult,
-  Utterance,
+import {
+  SCENES,
+  type Debrief,
+  type Evidence,
+  type MoveEvent,
+  type Placement,
+  type Role,
+  type RoomPhase,
+  type ScoreResult,
+  type Utterance,
 } from "@bb/shared";
 
 // Unambiguous uppercase letters only (no O, I, 0, 1).
@@ -176,8 +177,8 @@ export class RoomManager {
       classId: options?.classId,
       phase: "lobby",
       roundNo: 0,
-      sceneId: null,
-      sceneIndex: -1,
+      sceneId: SCENES[0]?.id ?? null,
+      sceneIndex: SCENES.length > 0 ? 0 : -1,
       players: [host],
       spectators: [],
       build: [],

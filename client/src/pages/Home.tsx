@@ -12,9 +12,21 @@ export function Home() {
   const navigate = useNavigate();
   const store = useGameStore();
   const [name, setName] = useState(() => getSavedPlayerName());
-  const [classCode, setClassCode] = useState("");
+  const [classCode, setClassCode] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get("classCode")?.toUpperCase() ?? "";
+    } catch {
+      return "";
+    }
+  });
   const [joinCode, setJoinCode] = useState("");
-  const [showClassCode, setShowClassCode] = useState(false);
+  const [showClassCode, setShowClassCode] = useState(() => {
+    try {
+      return Boolean(new URLSearchParams(window.location.search).get("classCode"));
+    } catch {
+      return false;
+    }
+  });
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [viHints, setViHints] = useState(() => loadViHintsPref());
