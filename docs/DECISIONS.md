@@ -17,3 +17,12 @@ Append-only log of architecture, product, and content decisions.
 ## Pending verification (from BUILD_BRIEF §1)
 
 - Confirm on Devpost: demo video max length, public repo requirement, remote participant eligibility.
+
+## 2026-12-24 — Lane B (UI, RoomCanvas, Art)
+
+- **Added `framer-motion` (`client/package.json`):** Used solely for the <=6s reveal choreography (`drumroll -> side-by-side -> overlay -> score + stars`) with `useReducedMotion()` support and click-to-skip. No other extra UI icon dependency was added; chunky UI icons live in `client/src/game/Icons.tsx`.
+- **SVG rotation mapping (`rotate(-rotation)`):** `shared/src/catalog.ts` specifies `0° = front/bottom (y+)`, `90° = right (x+)`, `180° = back/top (y-)`, `270° = left (x-)`. In SVG's `y-down` coordinate frame, rotating `(0, +1)` to `(+1, 0)` requires `rotate(-90)`, so `<RoomCanvas>` and `/dev/art` render every item with `rotate(-rotation)` to match the catalog convention identically.
+- **Unique SVG `<defs>` IDs via `useId()`:** `<RoomCanvas>` generates per-instance pattern, shadow filter, and marker IDs so multiple canvases (scene thumbnails, side-by-side reveal, overlay diff) never collide.
+- **Mock-mode adapter matching Lane A's store 1:1:** `client/src/game/mockStore.ts` mirrors Lane A's exact `useGameStore` API (board post #5) plus `?phase=lobby|describer|builder|builder_filled|debrief|perfect` and `?skipReveal=1` query params and a collapsible `MOCK` inspector pill for visual QA until `client/src/store.ts` is merged.
+- **Overlay badge placement:** Multi-cell floor items place their diff badge (`✓`/`~`/`✗`) near the top-left corner while stacked and 1×1 items use top-right, preventing badge collisions (e.g., `lamp_blue` stacked on `desk_1`).
+- **Phone landscape chat drawer default:** Builder chat drawer initializes open on desktop (`>=900×560`) and collapsed behind the "Chat" button on compact phone landscape screens so the SVG board stays clear and draggable.
