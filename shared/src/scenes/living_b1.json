@@ -1,7 +1,7 @@
 {
   "id": "living_b1",
   "title": "Cosy Living Room",
-  "theme": "office",
+  "theme": "living_room",
   "level": "B1",
   "grid": { "cols": 10, "rows": 8 },
   "fixtures": [

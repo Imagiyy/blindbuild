@@ -36,7 +36,14 @@ export interface Fixture {
 export interface Scene {
   id: string; // "bedroom_a2"
   title: string; // "Ana's bedroom"
-  theme: "bedroom" | "classroom" | "kitchen" | "hotel_lobby" | "hospital_ward" | "office";
+  theme:
+    | "bedroom"
+    | "classroom"
+    | "kitchen"
+    | "living_room"
+    | "hotel_lobby"
+    | "hospital_ward"
+    | "office";
   level: Level;
   grid: { cols: number; rows: number }; // default 10 x 8
   fixtures: Fixture[];

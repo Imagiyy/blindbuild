@@ -37,6 +37,10 @@ export function Home() {
     setBusy(true);
     try {
       const ack = await store.createRoom(trimmed, classCode.trim().toUpperCase() || undefined);
+      if (!ack.roomCode || ack.roomCode === "TODO") {
+        setFormError("Could not create room. Please try again.");
+        return;
+      }
       const demoSuffix = isDemoQueryActive() ? "?demo=1" : "";
       navigate(`/room/${ack.roomCode}${demoSuffix}`);
     } catch {

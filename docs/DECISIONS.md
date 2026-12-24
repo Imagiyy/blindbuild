@@ -45,3 +45,8 @@ Append-only log of architecture, product, and content decisions.
 - **Mock-mode adapter matching Lane A's store 1:1:** `client/src/game/mockStore.ts` mirrors Lane A's exact `useGameStore` API (board post #5) plus `?phase=lobby|describer|builder|builder_filled|debrief|perfect` and `?skipReveal=1` query params and a collapsible `MOCK` inspector pill for visual QA until `client/src/store.ts` is merged.
 - **Overlay badge placement:** Multi-cell floor items place their diff badge (`✓`/`~`/`✗`) near the top-left corner while stacked and 1×1 items use top-right, preventing badge collisions (e.g., `lamp_blue` stacked on `desk_1`).
 - **Phone landscape chat drawer default:** Builder chat drawer initializes open on desktop (`>=900×560`) and collapsed behind the "Chat" button on compact phone landscape screens so the SVG board stays clear and draggable.
+
+## 2026-12-24 — M1 Integrator
+
+- **Contract v1.1 (`SceneTheme`):** Added `"living_room"` to `SceneTheme` and `SceneThemeSchema` per Lane C's request; updated `living_b1.json` and `RoomCanvas.tsx` floor palette.
+- **Wave 1 wiring:** Swapped `server/src/game/scoringAdapter.ts` to re-export `scoreBuild` and `attribute` directly from `@bb/shared`, wired `client/src/game/storeAdapter.ts` to Lane A's live `useGameStore` by default (`VITE_MOCK=1` or `?mock=1` keeps mock mode), added invite-link join prompt and `store.error` flash toast in `Room.tsx`.

@@ -5,9 +5,10 @@ import {
   useMemo,
   useRef,
   useState,
+  type FormEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { BuilderTray, type TrayEntry } from "../game/BuilderTray.js";
 import { GameHeader } from "../game/GameHeader.js";
 import {
@@ -24,7 +25,8 @@ import { QrCode } from "../game/QrCode.js";
 import { RevealSequence } from "../game/RevealSequence.js";
 import { RoomCanvas } from "../game/RoomCanvas.js";
 import { TimerBadge } from "../game/TimerBadge.js";
-import { isDemoQueryActive, isMockMode } from "../game/mockStore.js";
+import { getSavedPlayerName, isDemoQueryActive, isMockMode } from "../game/mockStore.js";
+import { getStoredSession } from "../net/socket.js";
 import {
   getItemLabel,
   getPlacementFootprint,
@@ -90,16 +92,37 @@ export function Room() {
     typeof window !== "undefined" ? window.innerWidth >= 900 && window.innerHeight >= 560 : true,
   );
   const [invalidFlash, setInvalidFlash] = useState<string | null>(null);
+  const [joinName, setJoinName] = useState(() => getSavedPlayerName());
+  const [joinClassCode, setJoinClassCode] = useState("");
+  const [joinStatus, setJoinStatus] = useState<"checking" | "prompt" | "joining">(() =>
+    isMockMode() ? "checking" : "checking",
+  );
+  const [joinError, setJoinError] = useState<string | null>(null);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
   dragRef.current = drag;
 
-  // Bootstrap mock room when visiting `/room/:code` directly
+  // Rejoin existing session or prompt for name when opening a shared `/room/:code` invite link
   useEffect(() => {
-    if (!roomState || roomState.roomCode !== roomCodeParam) {
-      void store.rejoinRoom(roomCodeParam, store.playerId ?? "p_you");
+    if (roomState && roomState.roomCode === roomCodeParam) {
+      return;
     }
+    if (isMockMode()) {
+      void store.rejoinRoom(roomCodeParam, store.playerId ?? "p_you");
+      return;
+    }
+    const stored = getStoredSession();
+    if (stored.roomCode === roomCodeParam && stored.playerId) {
+      setJoinStatus("checking");
+      void store.rejoinRoom(roomCodeParam, stored.playerId).then((ack) => {
+        if (!ack.ok) {
+          setJoinStatus("prompt");
+        }
+      });
+      return;
+    }
+    setJoinStatus("prompt");
   }, [roomCodeParam]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleVi = () => {
@@ -156,6 +179,33 @@ export function Room() {
     setInvalidFlash(msg);
     window.setTimeout(() => setInvalidFlash((cur) => (cur === msg ? null : cur)), 1400);
   }, []);
+
+  useEffect(() => {
+    if (store.error) {
+      flashInvalid(store.error.message);
+      store.clearError();
+    }
+  }, [store.error, store.clearError, flashInvalid]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleJoinFromInvite = async (e: FormEvent) => {
+    e.preventDefault();
+    const trimmed = joinName.trim();
+    if (!trimmed) {
+      setJoinError(UI_STRINGS.home.nameRequired);
+      return;
+    }
+    setJoinError(null);
+    setJoinStatus("joining");
+    const ack = await store.joinRoom(
+      roomCodeParam,
+      trimmed,
+      joinClassCode.trim().toUpperCase() || undefined,
+    );
+    if (!ack.ok) {
+      setJoinError(ack.error ?? "Room not found.");
+      setJoinStatus("prompt");
+    }
+  };
 
   const tryCommitPlacement = useCallback(
     (action: "place" | "move" | "rotate", candidate: Placement) => {
@@ -414,6 +464,75 @@ export function Room() {
   };
 
   if (!roomState || !scene) {
+    if (!isMockMode() && joinStatus !== "checking") {
+      return (
+        <div className="min-h-screen flex flex-col">
+          <GameHeader
+            viHints={viHints}
+            onToggleViHints={toggleVi}
+            isMock={false}
+            connected={store.connected}
+          />
+          <main className="flex-1 flex items-center justify-center p-6">
+            <form
+              onSubmit={(e) => void handleJoinFromInvite(e)}
+              className="card-chunky w-full max-w-md p-6 flex flex-col gap-4 bg-white"
+            >
+              <div>
+                <p className="font-display font-bold text-sm uppercase tracking-wider text-ink-muted">
+                  Join room
+                </p>
+                <h1 className="font-display font-bold text-4xl text-ink tracking-widest mt-1">
+                  {roomCodeParam}
+                </h1>
+              </div>
+              <label className="flex flex-col gap-1.5">
+                <span className="font-display font-semibold text-sm text-ink">
+                  Your display name
+                </span>
+                <input
+                  type="text"
+                  maxLength={32}
+                  value={joinName}
+                  onChange={(e) => setJoinName(e.target.value)}
+                  placeholder="e.g. An, Minh, Linh..."
+                  className="input-chunky"
+                  autoFocus
+                />
+              </label>
+              <label className="flex flex-col gap-1.5">
+                <span className="font-display font-semibold text-sm text-ink-muted">
+                  Class code (optional)
+                </span>
+                <input
+                  type="text"
+                  maxLength={12}
+                  value={joinClassCode}
+                  onChange={(e) => setJoinClassCode(e.target.value.toUpperCase())}
+                  placeholder="Optional"
+                  className="input-chunky uppercase"
+                />
+              </label>
+              {joinError ? (
+                <p role="alert" className="text-sm font-semibold text-error">
+                  {joinError}
+                </p>
+              ) : null}
+              <button
+                type="submit"
+                disabled={joinStatus === "joining"}
+                className="btn-builder w-full"
+              >
+                {joinStatus === "joining" ? "Joining..." : "Join game"}
+              </button>
+              <Link to="/" className="text-center text-sm font-semibold text-ink-muted underline">
+                Back to home
+              </Link>
+            </form>
+          </main>
+        </div>
+      );
+    }
     return (
       <div className="min-h-screen flex flex-col">
         <GameHeader viHints={viHints} onToggleViHints={toggleVi} isMock={isMockMode()} />

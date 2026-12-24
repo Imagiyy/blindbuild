@@ -59,8 +59,8 @@ export function isMockMode(): boolean {
   } catch {
     // ignore URL errors
   }
-  // Until Lane A's `client/src/store.ts` is merged into this branch, stay in mock mode cleanly.
-  return true;
+  // Real Socket.IO store (`client/src/store.ts`) is the default; enable mock mode via VITE_MOCK=1 or ?mock=1.
+  return false;
 }
 
 function toSceneView(scene: Scene, includeTarget: boolean): RoomSceneView {

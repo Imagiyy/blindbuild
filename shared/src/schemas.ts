@@ -28,6 +28,7 @@ export const SceneThemeSchema = z.enum([
   "bedroom",
   "classroom",
   "kitchen",
+  "living_room",
   "hotel_lobby",
   "hospital_ward",
   "office",

@@ -37,6 +37,7 @@ const FLOOR_PALETTES: Record<
   bedroom: { base: "#F6E7CB", stripe: "#EDD8B4", border: "#9C7A52", wall: "#D8C19C" },
   classroom: { base: "#F3EEDB", stripe: "#E6DEC3", border: "#7C6F5B", wall: "#C7D8D0" },
   kitchen: { base: "#FBF8F1", stripe: "#EDE9DE", border: "#6E6A60", wall: "#DDE7E5" },
+  living_room: { base: "#F8EEE1", stripe: "#EEDFC9", border: "#8A6247", wall: "#DDD0BC" },
   hotel_lobby: { base: "#F7EFE4", stripe: "#EADFCE", border: "#7C5A3D", wall: "#E5D2BA" },
   hospital_ward: { base: "#EFF7F8", stripe: "#E0EFF1", border: "#4F7580", wall: "#CFE3E6" },
   office: { base: "#F0F1F5", stripe: "#E3E5EE", border: "#5A6072", wall: "#D3D8E6" },

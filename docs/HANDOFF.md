@@ -5,6 +5,7 @@ Append-only coordination log across lanes.
 ## Contract changes
 
 - **2026-12-24 — `contract-v1` frozen (M0):** Initial `shared/src/types.ts`, `shared/src/schemas.ts`, `shared/src/events.ts`, `shared/src/catalog.ts` (31 object kinds), and 2 validated scenes (`tutorial`, `bedroom_a2`).
+- **2026-12-24 — `contract-v1.1` (M1 integration):** Added `"living_room"` to `SceneTheme` (`shared/src/types.ts`) and `SceneThemeSchema` (`shared/src/schemas.ts`), updated `living_b1.json`, and added its floor palette in `RoomCanvas.tsx`.
 
 ## Requests
 
@@ -35,3 +36,9 @@ Append-only coordination log across lanes.
 - **How to test:** Run `VITE_MOCK=1 npm run -w client dev -- --port 5174`, visit `/`, `/dev/art`, `/room/DEMO`, `/room/DEMO?phase=describer`, `/room/DEMO?phase=builder_filled`, `/room/DEMO?phase=debrief`, `/room/DEMO?phase=perfect`, or toggle states via the floating `MOCK` pill.
 - **Browser verified:** Rendered and visually inspected all 8 full-window screenshots (`1440×900` desktop + `844×390` phone landscape) via headless Google Chrome against Vite `:5174` (`VITE_MOCK=1`) with zero app JS errors; fixed badge overlap on stacked items, landscape tray clearance, overlay heading/clipping, hero above-the-fold spacing, and `ArtGallery` 40px strip balance. Interactive mouse/touch drag E2E across two live sockets remains for Lane F post-merge.
 - **Known gaps:** Uses `mockStore.ts` until Lane A's `client/src/store.ts` merges; Lane D slots (`TranscriptPanelSlot`, `MicButtonSlot`, `DebriefSlot`) show clean placeholder UI.
+
+### 2026-12-24 — M1 Integrator
+
+- **Done:** Merged `lane-c` (`a8ceedc`), `lane-a` (`e028f62`), and `lane-b` (`d1d179a`) into `main`. Bumped to `contract-v1.1` (added `"living_room"` to `SceneTheme`/`SceneThemeSchema`, updated `living_b1.json` and `RoomCanvas.tsx`). Replaced `server/src/game/scoringAdapter.ts` stub with direct `@bb/shared` re-exports (`scoreBuild`, `attribute`). Wired `client/src/game/storeAdapter.ts` to Lane A's live `useGameStore` by default (`VITE_MOCK=1` or `?mock=1` keeps mock mode). Added direct invite-link join prompt and `store.error` flash toast in `Room.tsx`, and guarded `ack.roomCode` in `Home.tsx`.
+- **Verified:** `npm run check` (typecheck + lint + 57/57 shared tests + 25/25 server tests), `npm run build`, and `npm run -w shared sim` (all fairness checks across 7 scenes) all pass. Live two-socket production smoke test on `server/dist/index.js` passed: role filtering confirmed (`builderSawTargetBeforeReveal: false`, `describerSawBuildBeforeReveal: false`), `bedroom_a2` mirrored red lamp scored with `wrong_side` (ref `bed`), attribution captured `"beside"` quote + ruleTip, and `/api/rounds/:id` redacted transcript when anonymous and allowed it with participant `playerId`.
+- **Known gaps / Next:** Wave 2 lanes ready to start from `m1`: **Lane D** (speech + LLM debrief, filling `client/src/game/slots.tsx` and `createBlindBuildServer({ debriefProvider })`), **Lane E** (teacher API, dashboard UI, `seedDemo.ts`, replay), **Lane F** (Playwright e2e + target-leak test, deploy config, submission docs).
