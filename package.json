@@ -1,0 +1,43 @@
+{
+  "name": "blindbuild",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "predev": "npm run -w shared build",
+    "dev": "concurrently -n server,client -c blue,green \"npm run -w server dev\" \"npm run -w client dev\"",
+    "build": "npm run -w shared build && npm run -w server build && npm run -w client build",
+    "start": "npm run -w server start",
+    "typecheck": "npm run -w shared build && npm run -w shared typecheck && npm run -w server typecheck && npm run -w client typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run -w shared test && npm run -w server test",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "e2e": "node --input-type=module -e \"import fs from 'node:fs'; if (fs.existsSync('playwright.config.ts')) { process.exit(1); } console.log('e2e not configured yet (Lane F)');\"",
+    "seed:demo": "npm run -w server seed:demo"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-react-refresh": "^0.4.16",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.19.1",
+    "vitest": "^3.0.9"
+  },
+  "overrides": {
+    "vite": "^6.0.6"
+  }
+}

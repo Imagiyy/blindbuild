@@ -1,0 +1,48 @@
+{
+  "id": "bedroom_a2",
+  "title": "Ana's bedroom",
+  "theme": "bedroom",
+  "level": "A2",
+  "grid": { "cols": 10, "rows": 8 },
+  "fixtures": [
+    { "id": "window_1", "kind": "window", "x": 4, "y": 0, "w": 3, "h": 1 },
+    { "id": "door_1", "kind": "door", "x": 7, "y": 7, "w": 2, "h": 1 },
+    { "id": "rug_1", "kind": "rug", "x": 3, "y": 4, "w": 3, "h": 2 }
+  ],
+  "target": [
+    { "id": "bed_1", "kind": "bed", "x": 1, "y": 1, "rotation": 0 },
+    { "id": "lamp_red", "kind": "lamp", "x": 0, "y": 1, "rotation": 0, "color": "red" },
+    { "id": "desk_1", "kind": "desk", "x": 5, "y": 1, "rotation": 0 },
+    {
+      "id": "lamp_blue",
+      "kind": "lamp",
+      "x": 6,
+      "y": 1,
+      "rotation": 0,
+      "color": "blue",
+      "onTopOf": "desk_1"
+    },
+    { "id": "chair_1", "kind": "chair", "x": 5, "y": 2, "rotation": 180, "color": "brown" },
+    { "id": "plant_1", "kind": "plant", "x": 8, "y": 1, "rotation": 0 }
+  ],
+  "tray": [
+    { "kind": "bed", "count": 1 },
+    { "kind": "lamp", "color": "red", "count": 1 },
+    { "kind": "lamp", "color": "blue", "count": 1 },
+    { "kind": "lamp", "color": "yellow", "count": 1 },
+    { "kind": "desk", "count": 1 },
+    { "kind": "chair", "color": "brown", "count": 1 },
+    { "kind": "chair", "color": "white", "count": 1 },
+    { "kind": "plant", "count": 1 },
+    { "kind": "bin", "count": 1 }
+  ],
+  "vocabFocus": ["to the left of", "next to", "on top of", "in front of", "in the corner"],
+  "timeLimitSec": 300,
+  "hintsVi": {
+    "to the left of": "bên trái của",
+    "next to": "cạnh / kế bên",
+    "on top of": "ở trên",
+    "in front of": "ở phía trước",
+    "in the corner": "ở trong góc"
+  }
+}

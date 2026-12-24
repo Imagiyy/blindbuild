@@ -1,0 +1,31 @@
+{
+  "id": "tutorial",
+  "title": "Starter Room (Tutorial)",
+  "theme": "bedroom",
+  "level": "A2",
+  "grid": { "cols": 8, "rows": 6 },
+  "fixtures": [
+    { "id": "window_1", "kind": "window", "x": 2, "y": 0, "w": 3, "h": 1 },
+    { "id": "door_1", "kind": "door", "x": 5, "y": 5, "w": 2, "h": 1 }
+  ],
+  "target": [
+    { "id": "bed_1", "kind": "bed", "x": 1, "y": 1, "rotation": 0 },
+    { "id": "lamp_red", "kind": "lamp", "x": 4, "y": 1, "rotation": 0, "color": "red" },
+    { "id": "plant_1", "kind": "plant", "x": 6, "y": 1, "rotation": 0 }
+  ],
+  "tray": [
+    { "kind": "bed", "count": 1 },
+    { "kind": "lamp", "color": "red", "count": 1 },
+    { "kind": "lamp", "color": "blue", "count": 1 },
+    { "kind": "plant", "count": 1 },
+    { "kind": "chair", "color": "brown", "count": 1 }
+  ],
+  "vocabFocus": ["to the left of", "to the right of", "in the corner", "red"],
+  "timeLimitSec": 180,
+  "hintsVi": {
+    "to the left of": "bên trái của",
+    "to the right of": "bên phải của",
+    "in the corner": "ở trong góc",
+    "red": "màu đỏ"
+  }
+}
