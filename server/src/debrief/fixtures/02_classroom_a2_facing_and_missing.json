@@ -1,0 +1,169 @@
+{
+  "name": "Classroom A2 — chair facing wrong way + missing bin (VI hints on)",
+  "sceneId": "classroom_a2",
+  "describerName": "An",
+  "builderName": "Huy",
+  "viHints": true,
+  "utterances": [
+    {
+      "id": "u1",
+      "role": "describer",
+      "playerId": "p_an",
+      "text": "The brown teacher desk is directly in front of the board, with the black laptop on top.",
+      "final": true,
+      "source": "speech",
+      "t": 5500,
+      "confidence": 0.95
+    },
+    {
+      "id": "u2",
+      "role": "describer",
+      "playerId": "p_an",
+      "text": "There is a blue student desk on the left side near the window and a brown student desk on the right.",
+      "final": true,
+      "source": "speech",
+      "t": 18200,
+      "confidence": 0.91
+    },
+    {
+      "id": "u3",
+      "role": "describer",
+      "playerId": "p_an",
+      "text": "Put the blue chair behind the blue student desk, and the red chair behind the brown desk facing the board.",
+      "final": true,
+      "source": "speech",
+      "t": 31000,
+      "confidence": 0.93
+    }
+  ],
+  "moves": [
+    {
+      "id": "m1",
+      "playerId": "p_huy",
+      "action": "place",
+      "instanceId": "teacher_desk_1",
+      "placement": {
+        "id": "teacher_desk_1",
+        "kind": "teacher_desk",
+        "x": 3,
+        "y": 1,
+        "rotation": 0,
+        "color": "brown"
+      },
+      "t": 10200
+    },
+    {
+      "id": "m2",
+      "playerId": "p_huy",
+      "action": "place",
+      "instanceId": "laptop_1",
+      "placement": {
+        "id": "laptop_1",
+        "kind": "laptop",
+        "x": 4,
+        "y": 1,
+        "rotation": 180,
+        "color": "black",
+        "onTopOf": "teacher_desk_1"
+      },
+      "t": 13500
+    },
+    {
+      "id": "m3",
+      "playerId": "p_huy",
+      "action": "place",
+      "instanceId": "student_desk_blue",
+      "placement": {
+        "id": "student_desk_blue",
+        "kind": "student_desk",
+        "x": 2,
+        "y": 4,
+        "rotation": 180,
+        "color": "blue"
+      },
+      "t": 22500
+    },
+    {
+      "id": "m4",
+      "playerId": "p_huy",
+      "action": "place",
+      "instanceId": "student_desk_brown",
+      "placement": {
+        "id": "student_desk_brown",
+        "kind": "student_desk",
+        "x": 6,
+        "y": 4,
+        "rotation": 180,
+        "color": "brown"
+      },
+      "t": 26100
+    },
+    {
+      "id": "m5",
+      "playerId": "p_huy",
+      "action": "place",
+      "instanceId": "chair_blue",
+      "placement": {
+        "id": "chair_blue",
+        "kind": "chair",
+        "x": 2,
+        "y": 5,
+        "rotation": 0,
+        "color": "blue"
+      },
+      "t": 35900
+    },
+    {
+      "id": "m6",
+      "playerId": "p_huy",
+      "action": "place",
+      "instanceId": "chair_red",
+      "placement": {
+        "id": "chair_red",
+        "kind": "chair",
+        "x": 6,
+        "y": 5,
+        "rotation": 180,
+        "color": "red"
+      },
+      "t": 40100
+    }
+  ],
+  "finalBuild": [
+    {
+      "id": "teacher_desk_1",
+      "kind": "teacher_desk",
+      "x": 3,
+      "y": 1,
+      "rotation": 0,
+      "color": "brown"
+    },
+    {
+      "id": "laptop_1",
+      "kind": "laptop",
+      "x": 4,
+      "y": 1,
+      "rotation": 180,
+      "color": "black",
+      "onTopOf": "teacher_desk_1"
+    },
+    {
+      "id": "student_desk_blue",
+      "kind": "student_desk",
+      "x": 2,
+      "y": 4,
+      "rotation": 180,
+      "color": "blue"
+    },
+    {
+      "id": "student_desk_brown",
+      "kind": "student_desk",
+      "x": 6,
+      "y": 4,
+      "rotation": 180,
+      "color": "brown"
+    },
+    { "id": "chair_blue", "kind": "chair", "x": 2, "y": 5, "rotation": 0, "color": "blue" },
+    { "id": "chair_red", "kind": "chair", "x": 6, "y": 5, "rotation": 180, "color": "red" }
+  ]
+}

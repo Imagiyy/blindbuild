@@ -1,0 +1,215 @@
+{
+  "name": "Ward 4 B2 — perfect nursing handover round (VI hints off)",
+  "sceneId": "ward_b2",
+  "describerName": "Vy",
+  "builderName": "Nam",
+  "viHints": false,
+  "utterances": [
+    {
+      "id": "u1",
+      "role": "describer",
+      "playerId": "p_vy",
+      "text": "White hospital bed on the left near the back wall, with the IV stand directly to the left of the foot of that bed.",
+      "final": true,
+      "source": "speech",
+      "t": 6800,
+      "confidence": 0.96
+    },
+    {
+      "id": "u2",
+      "role": "describer",
+      "playerId": "p_vy",
+      "text": "Blue hospital bed on the right near the back wall, with the second IV stand to its right.",
+      "final": true,
+      "source": "speech",
+      "t": 19500,
+      "confidence": 0.95
+    },
+    {
+      "id": "u3",
+      "role": "describer",
+      "playerId": "p_vy",
+      "text": "Between both beds is the white table. On top of the table: white laptop on the back left corner, blue cup on the front right corner.",
+      "final": true,
+      "source": "speech",
+      "t": 34200,
+      "confidence": 0.94
+    },
+    {
+      "id": "u4",
+      "role": "describer",
+      "playerId": "p_vy",
+      "text": "Green chair one square in front of the white bed facing the bed, and white bin near the front right corner.",
+      "final": true,
+      "source": "speech",
+      "t": 49100,
+      "confidence": 0.96
+    }
+  ],
+  "moves": [
+    {
+      "id": "m1",
+      "playerId": "p_nam",
+      "action": "place",
+      "instanceId": "hospital_bed_1",
+      "placement": {
+        "id": "hospital_bed_1",
+        "kind": "hospital_bed",
+        "x": 1,
+        "y": 1,
+        "rotation": 0,
+        "color": "white"
+      },
+      "t": 11200
+    },
+    {
+      "id": "m2",
+      "playerId": "p_nam",
+      "action": "place",
+      "instanceId": "iv_stand_1",
+      "placement": { "id": "iv_stand_1", "kind": "iv_stand", "x": 0, "y": 2, "rotation": 0 },
+      "t": 14900
+    },
+    {
+      "id": "m3",
+      "playerId": "p_nam",
+      "action": "place",
+      "instanceId": "hospital_bed_2",
+      "placement": {
+        "id": "hospital_bed_2",
+        "kind": "hospital_bed",
+        "x": 7,
+        "y": 1,
+        "rotation": 0,
+        "color": "blue"
+      },
+      "t": 23800
+    },
+    {
+      "id": "m4",
+      "playerId": "p_nam",
+      "action": "place",
+      "instanceId": "iv_stand_2",
+      "placement": { "id": "iv_stand_2", "kind": "iv_stand", "x": 9, "y": 2, "rotation": 0 },
+      "t": 27400
+    },
+    {
+      "id": "m5",
+      "playerId": "p_nam",
+      "action": "place",
+      "instanceId": "table_1",
+      "placement": {
+        "id": "table_1",
+        "kind": "table",
+        "x": 4,
+        "y": 1,
+        "rotation": 0,
+        "color": "white"
+      },
+      "t": 38100
+    },
+    {
+      "id": "m6",
+      "playerId": "p_nam",
+      "action": "place",
+      "instanceId": "laptop_1",
+      "placement": {
+        "id": "laptop_1",
+        "kind": "laptop",
+        "x": 4,
+        "y": 1,
+        "rotation": 0,
+        "color": "white",
+        "onTopOf": "table_1"
+      },
+      "t": 41200
+    },
+    {
+      "id": "m7",
+      "playerId": "p_nam",
+      "action": "place",
+      "instanceId": "cup_blue",
+      "placement": {
+        "id": "cup_blue",
+        "kind": "cup",
+        "x": 5,
+        "y": 2,
+        "rotation": 0,
+        "color": "blue",
+        "onTopOf": "table_1"
+      },
+      "t": 44600
+    },
+    {
+      "id": "m8",
+      "playerId": "p_nam",
+      "action": "place",
+      "instanceId": "chair_1",
+      "placement": {
+        "id": "chair_1",
+        "kind": "chair",
+        "x": 1,
+        "y": 5,
+        "rotation": 180,
+        "color": "green"
+      },
+      "t": 54000
+    },
+    {
+      "id": "m9",
+      "playerId": "p_nam",
+      "action": "place",
+      "instanceId": "bin_1",
+      "placement": {
+        "id": "bin_1",
+        "kind": "bin",
+        "x": 8,
+        "y": 5,
+        "rotation": 0,
+        "color": "white"
+      },
+      "t": 57900
+    }
+  ],
+  "finalBuild": [
+    {
+      "id": "hospital_bed_1",
+      "kind": "hospital_bed",
+      "x": 1,
+      "y": 1,
+      "rotation": 0,
+      "color": "white"
+    },
+    { "id": "iv_stand_1", "kind": "iv_stand", "x": 0, "y": 2, "rotation": 0 },
+    {
+      "id": "hospital_bed_2",
+      "kind": "hospital_bed",
+      "x": 7,
+      "y": 1,
+      "rotation": 0,
+      "color": "blue"
+    },
+    { "id": "iv_stand_2", "kind": "iv_stand", "x": 9, "y": 2, "rotation": 0 },
+    { "id": "table_1", "kind": "table", "x": 4, "y": 1, "rotation": 0, "color": "white" },
+    {
+      "id": "laptop_1",
+      "kind": "laptop",
+      "x": 4,
+      "y": 1,
+      "rotation": 0,
+      "color": "white",
+      "onTopOf": "table_1"
+    },
+    {
+      "id": "cup_blue",
+      "kind": "cup",
+      "x": 5,
+      "y": 2,
+      "rotation": 0,
+      "color": "blue",
+      "onTopOf": "table_1"
+    },
+    { "id": "chair_1", "kind": "chair", "x": 1, "y": 5, "rotation": 180, "color": "green" },
+    { "id": "bin_1", "kind": "bin", "x": 8, "y": 5, "rotation": 0, "color": "white" }
+  ]
+}
