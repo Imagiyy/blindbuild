@@ -22,11 +22,12 @@
     "format:check": "prettier --check .",
     "test": "npm run -w shared test && npm run -w server test",
     "check": "npm run typecheck && npm run lint && npm run test",
-    "e2e": "node --input-type=module -e \"import fs from 'node:fs'; if (fs.existsSync('playwright.config.ts')) { process.exit(1); } console.log('e2e not configured yet (Lane F)');\"",
+    "e2e": "playwright test",
     "seed:demo": "npm run -w server seed:demo"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
+    "@playwright/test": "^1.66.1",
     "concurrently": "^9.1.2",
     "eslint": "^9.17.0",
     "eslint-plugin-react-hooks": "^5.1.0",

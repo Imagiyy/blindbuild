@@ -1,0 +1,39 @@
+# Render Blueprint for Blind Build (single Node web service + SQLite persistent disk)
+#
+# Note on Render plans:
+# Persistent disks require a paid web service plan (e.g., `starter`).
+# If testing on Render's free tier, remove the `disk:` block and keep in mind
+# that SQLite data in `server/data/` will reset on restarts/deploys (live gameplay
+# rooms remain fully playable). See docs/DECISIONS.md for details.
+
+services:
+  - type: web
+    name: blindbuild
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: blindbuild-data
+      mountPath: /opt/render/project/src/server/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: LLM_ENABLED
+        value: "true"
+      - key: LLM_MODEL
+        value: claude-haiku-5-5
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: TEACHER_SECRET_SALT
+        generateValue: true
+      - key: PUBLIC_URL
+        sync: false
+      - key: DB_PATH
+        value: /opt/render/project/src/server/data/blindbuild.db
