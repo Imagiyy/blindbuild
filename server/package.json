@@ -10,7 +10,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "debrief:try": "tsx src/debrief/tryDebrief.ts",
-    "seed:demo": "tsx scripts/seedDemo.ts"
+    "seed:demo": "tsx scripts/seedDemo.ts",
+    "playtest:report": "tsx scripts/playtestReport.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

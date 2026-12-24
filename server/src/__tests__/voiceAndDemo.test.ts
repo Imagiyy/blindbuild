@@ -5,13 +5,16 @@ import {
   type RoomCreateAck,
   type RoomJoinAck,
   type RoomStatePayload,
+  type GameRevealPayload,
   type RtcSignalRelayPayload,
+  type SurveySubmitAck,
   type ServerToClientEvents,
 } from "@bb/shared";
 import { io as createClient, type Socket } from "socket.io-client";
 import { afterEach, describe, expect, it } from "vitest";
 import { createBlindBuildServer, type BlindBuildServer } from "../app.js";
-import { DEMO_TIME_LIMIT_SEC } from "../game/gameController.js";
+import { buildPlaytestReport } from "../db/playtest.js";
+import { DEMO_TIME_LIMIT_SEC, MAX_FAILED_JOINS } from "../game/gameController.js";
 
 type TestSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
@@ -112,5 +115,95 @@ describe("v1.2: voice signalling relay and demo rooms", () => {
     const state = await playing;
     expect(state.remainingSec).toBe(DEMO_TIME_LIMIT_SEC);
     expect(state.scene?.timeLimitSec).toBe(DEMO_TIME_LIMIT_SEC);
+  });
+});
+
+describe("v1.3: score history, survey, join brute-force guard", () => {
+  let server: BlindBuildServer | null = null;
+  const sockets: TestSocket[] = [];
+
+  afterEach(async () => {
+    while (sockets.length) sockets.pop()?.disconnect();
+    await server?.close();
+    server = null;
+  });
+
+  it("blocks an IP after too many wrong room codes", async () => {
+    server = createBlindBuildServer({ dbPath: ":memory:", quiet: true });
+    const port = await server.listen(0);
+    const s = await connect(`http://127.0.0.1:${port}`);
+    sockets.push(s);
+    let last: RoomJoinAck | null = null;
+    for (let i = 0; i <= MAX_FAILED_JOINS; i += 1) {
+      last = await new Promise<RoomJoinAck>((r) =>
+        s.emit(CLIENT_EVENTS.ROOM_JOIN, { roomCode: "ZZZZ", name: "Guess" }, r),
+      );
+    }
+    expect(last?.ok).toBe(false);
+    expect(last?.error).toMatch(/too many/i);
+  });
+
+  it("sends previousTotal from round 2 and stores survey answers for the report", async () => {
+    server = createBlindBuildServer({
+      dbPath: ":memory:",
+      countdownTickMs: 10,
+      debriefTimeoutMs: 200,
+      quiet: true,
+    });
+    const port = await server.listen(0);
+    const url = `http://127.0.0.1:${port}`;
+    const [a, b] = await Promise.all([connect(url), connect(url)]);
+    sockets.push(a, b);
+    const created = await new Promise<RoomCreateAck>((r) =>
+      a.emit(CLIENT_EVENTS.ROOM_CREATE, { name: "Mai" }, r),
+    );
+    await new Promise<RoomJoinAck>((r) =>
+      b.emit(CLIENT_EVENTS.ROOM_JOIN, { roomCode: created.roomCode, name: "Tuan" }, r),
+    );
+
+    // Plays one round from the "ready" phase; listeners are attached before each trigger.
+    const playRound = async (): Promise<GameRevealPayload> => {
+      const playing = next<RoomStatePayload>(
+        a,
+        SERVER_EVENTS.ROOM_STATE,
+        (s) => s.phase === "playing",
+      );
+      a.emit(CLIENT_EVENTS.GAME_READY, {});
+      b.emit(CLIENT_EVENTS.GAME_READY, {});
+      await playing;
+      const reveal = next<GameRevealPayload>(a, SERVER_EVENTS.GAME_REVEAL, () => true, 4000);
+      const debrief = next(a, SERVER_EVENTS.GAME_DEBRIEF, () => true, 4000);
+      a.emit(CLIENT_EVENTS.GAME_DONE, {});
+      b.emit(CLIENT_EVENTS.GAME_DONE, {});
+      const payload = await reveal;
+      await debrief;
+      return payload;
+    };
+
+    const ready1 = next<RoomStatePayload>(a, SERVER_EVENTS.ROOM_STATE, (s) => s.phase === "ready");
+    a.emit(CLIENT_EVENTS.GAME_SELECT_SCENE, { sceneId: "tutorial" });
+    await ready1;
+    const r1 = await playRound();
+    expect(r1.previousTotal).toBeUndefined();
+
+    const ready2 = next<RoomStatePayload>(a, SERVER_EVENTS.ROOM_STATE, (s) => s.phase === "ready");
+    a.emit(CLIENT_EVENTS.GAME_NEXT_ROUND, {});
+    await ready2;
+    const r2 = await playRound();
+    expect(r2.previousTotal).toBe(r1.score.total);
+
+    const ack = await new Promise<SurveySubmitAck>((r) =>
+      a.emit(
+        CLIENT_EVENTS.SURVEY_SUBMIT,
+        { roundId: r2.roundId!, useful: 4, playAgain: true, why: "Funny reveal" },
+        r,
+      ),
+    );
+    expect(ack.ok).toBe(true);
+
+    const report = buildPlaytestReport(server.repo.db);
+    expect(report.rounds).toBe(2);
+    expect(report.survey).toMatchObject({ n: 1, meanUseful: 4, playAgainShare: 100 });
+    expect(report.survey.why).toEqual(["Funny reveal"]);
   });
 });

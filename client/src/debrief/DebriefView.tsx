@@ -5,6 +5,7 @@ import { CheckIcon, SparkleIcon, SwapIcon } from "../game/Icons.js";
 import { RoomCanvas } from "../game/RoomCanvas.js";
 import { ERROR_LABELS, UI_STRINGS, getViHint } from "../i18n.js";
 import { buildMiniDiff, formatObjectName, formatQuoteTime } from "./miniDiff.js";
+import { PlaytestSurvey, RoundDelta } from "./RoundProgress.js";
 
 export interface DebriefViewProps {
   debrief: Debrief | null;
@@ -80,12 +81,14 @@ export function DebriefView({
 
   return (
     <section data-slot="debrief" className="space-y-4">
+      <PlaytestSurvey roundId={roundId} />
       <div className="card-chunky p-5 sm:p-6 bg-surface space-y-4">
         {/* Headline + source badge */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-2xl sm:text-3xl font-display font-bold text-ink leading-tight">
             {debrief.headline}
           </h3>
+          <RoundDelta />
           <span
             className={`px-3 py-1 rounded-full text-xs font-bold border-2 border-line shrink-0 ${
               debrief.source === "llm" ? "bg-grape-soft text-grape" : "bg-sunny-soft text-ink"

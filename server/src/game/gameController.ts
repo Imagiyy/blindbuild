@@ -13,11 +13,14 @@ import {
   type RoomRejoinPayload,
   type RoundRecord,
   type RtcSignalPayload,
+  type SurveySubmitAck,
+  type SurveySubmitPayload,
   type Scene,
   type ServerToClientEvents,
   type Utterance,
 } from "@bb/shared";
 import type { Server, Socket } from "socket.io";
+import { insertSurvey } from "../db/playtest.js";
 import type { Repository } from "../db/sqlite.js";
 import { DEFAULT_IDLE_ROOM_TTL_MS, RoomManager, type Room } from "../rooms/roomManager.js";
 import {
@@ -35,6 +38,15 @@ type TypedSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 
 export const DEMO_TIME_LIMIT_SEC = 90;
 const RTC_SIGNALS_PER_MINUTE = 300;
+/** Brute-force guard for 4-letter room codes: failed joins per client IP per window. */
+export const MAX_FAILED_JOINS = 15;
+const FAILED_JOIN_WINDOW_MS = 5 * 60_000;
+
+function clientIp(socket: TypedSocket): string {
+  const forwarded = socket.handshake.headers["x-forwarded-for"];
+  const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0]?.trim();
+  return first || socket.handshake.address || "unknown";
+}
 
 interface RoomTimers {
   countdown?: NodeJS.Timeout;
@@ -63,6 +75,9 @@ export class GameController {
   private readonly scenes: readonly Scene[];
   private readonly timers = new Map<string, RoomTimers>();
   private readonly rtcRate = new Map<string, number[]>();
+  private readonly failedJoins = new Map<string, number[]>();
+  /** Totals of earlier rounds per room, for the "+N vs last round" badge. */
+  private readonly scoreHistory = new Map<string, number[]>();
   private readonly countdownTickMs: number;
   private readonly gameTickMs: number;
   private readonly pauseTimeoutMs: number;
@@ -306,12 +321,18 @@ export class GameController {
     room.evidence = evidence;
     room.roundId = roundId;
 
+    const history = this.scoreHistory.get(room.roomCode) ?? [];
+    const previousTotal = history.at(-1);
+    history.push(score.total);
+    this.scoreHistory.set(room.roomCode, history.slice(-20));
+
     // Emit reveal to both players simultaneously via the Socket.IO room broadcast.
     this.io.to(room.roomCode).emit(SERVER_EVENTS.GAME_REVEAL, {
       target: scene.target,
       build: room.build,
       score,
       roundId,
+      ...(previousTotal !== undefined ? { previousTotal } : {}),
     });
 
     const describer = room.players.find((p) => p.role === "describer");
@@ -426,13 +447,28 @@ export class GameController {
     payload: RoomJoinPayload,
     ack?: (res: RoomJoinAck) => void,
   ): void {
+    const ip = clientIp(socket);
+    const now = Date.now();
+    const recentFails = (this.failedJoins.get(ip) ?? []).filter(
+      (t) => now - t < FAILED_JOIN_WINDOW_MS,
+    );
+    if (recentFails.length >= MAX_FAILED_JOINS) {
+      if (typeof ack === "function") {
+        ack({ ok: false, error: "Too many wrong room codes. Wait a few minutes and try again." });
+      }
+      return;
+    }
+
     const classId = this.resolveClassId(payload.classCode);
     const result = this.rooms.joinRoom(payload.roomCode, payload.name, socket.id, {
       classCode: payload.classCode,
       classId,
-      now: Date.now(),
+      now,
     });
     if (!result.ok) {
+      recentFails.push(now);
+      this.failedJoins.set(ip, recentFails);
+      if (this.failedJoins.size > 10_000) this.failedJoins.clear(); // bound memory
       if (typeof ack === "function") ack({ ok: false, error: result.error });
       return;
     }
@@ -645,6 +681,35 @@ export class GameController {
       fromPlayerId: lookup.playerId,
       ...payload,
     });
+  }
+
+  /** 2-question playtest survey; one response per player per round (resubmits overwrite). */
+  handleSurveySubmit(
+    socket: TypedSocket,
+    payload: SurveySubmitPayload,
+    ack?: (res: SurveySubmitAck) => void,
+  ): void {
+    const lookup = this.rooms.findBySocket(socket.id);
+    const player = lookup?.room.players.find((p) => p.id === lookup.playerId);
+    if (!lookup || !player) {
+      ack?.({ ok: false, error: "Not a player in a room" });
+      return;
+    }
+    try {
+      insertSurvey(this.repo.db, {
+        roundId: payload.roundId,
+        roomCode: lookup.room.roomCode,
+        playerId: player.id,
+        role: player.role,
+        useful: payload.useful,
+        playAgain: payload.playAgain,
+        why: payload.why,
+      });
+      ack?.({ ok: true });
+    } catch (err) {
+      console.error("[survey] failed to store response", err);
+      ack?.({ ok: false, error: "Could not save" });
+    }
   }
 
   handleDisconnect(socket: TypedSocket): void {

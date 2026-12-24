@@ -16,7 +16,7 @@ import {
 } from "./schemas.js";
 
 /**
- * Contract version: v1.2 (v1 frozen at M0; v1.1 living_room theme; v1.2 demo flag + rtc:signal voice relay).
+ * Contract version: v1.2 (v1 frozen at M0; v1.1 living_room theme; v1.2 demo flag + rtc:signal voice relay; v1.3 previousTotal on reveal + survey:submit).
  * Only the orchestrator edits shared/src/types.ts and shared/src/events.ts.
  * Request changes in docs/HANDOFF.md under "## Requests".
  */
@@ -32,6 +32,7 @@ export const CLIENT_EVENTS = {
   GAME_DONE: "game:done",
   GAME_NEXT_ROUND: "game:nextRound",
   RTC_SIGNAL: "rtc:signal",
+  SURVEY_SUBMIT: "survey:submit",
 } as const;
 
 export const SERVER_EVENTS = {
@@ -197,6 +198,8 @@ export const GameRevealPayloadSchema = z.object({
   build: z.array(PlacementSchema),
   score: ScoreResultSchema,
   roundId: z.string().optional(),
+  /** v1.3: this pair's total in the previous round of the same room, if any. */
+  previousTotal: z.number().int().min(0).max(100).optional(),
 });
 export type GameRevealPayload = z.infer<typeof GameRevealPayloadSchema>;
 
@@ -247,6 +250,19 @@ export const RtcSignalRelayPayloadSchema = z.object({
 });
 export type RtcSignalRelayPayload = z.infer<typeof RtcSignalRelayPayloadSchema>;
 
+// --- v1.3: 2-question playtest survey (BUILD_BRIEF §17b) ---
+
+export const SurveySubmitPayloadSchema = z.object({
+  roundId: z.string().min(1).max(64),
+  useful: z.number().int().min(1).max(5),
+  playAgain: z.boolean(),
+  why: z.string().trim().max(280).optional(),
+});
+export type SurveySubmitPayload = z.infer<typeof SurveySubmitPayloadSchema>;
+
+export const SurveySubmitAckSchema = z.object({ ok: z.boolean(), error: z.string().optional() });
+export type SurveySubmitAck = z.infer<typeof SurveySubmitAckSchema>;
+
 export const ClientEventSchemas = {
   [CLIENT_EVENTS.ROOM_CREATE]: RoomCreatePayloadSchema,
   [CLIENT_EVENTS.ROOM_JOIN]: RoomJoinPayloadSchema,
@@ -258,6 +274,7 @@ export const ClientEventSchemas = {
   [CLIENT_EVENTS.GAME_DONE]: GameDonePayloadSchema,
   [CLIENT_EVENTS.GAME_NEXT_ROUND]: GameNextRoundPayloadSchema,
   [CLIENT_EVENTS.RTC_SIGNAL]: RtcSignalPayloadSchema,
+  [CLIENT_EVENTS.SURVEY_SUBMIT]: SurveySubmitPayloadSchema,
 } as const;
 
 export const ServerEventSchemas = {
@@ -289,6 +306,10 @@ export interface ClientToServerEvents {
   [CLIENT_EVENTS.GAME_DONE]: (payload: GameDonePayload) => void;
   [CLIENT_EVENTS.GAME_NEXT_ROUND]: (payload: GameNextRoundPayload) => void;
   [CLIENT_EVENTS.RTC_SIGNAL]: (payload: RtcSignalPayload) => void;
+  [CLIENT_EVENTS.SURVEY_SUBMIT]: (
+    payload: SurveySubmitPayload,
+    ack: (res: SurveySubmitAck) => void,
+  ) => void;
 }
 
 export interface ServerToClientEvents {

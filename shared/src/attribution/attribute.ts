@@ -10,6 +10,7 @@ import type {
   ScoreResult,
   Utterance,
 } from "../types.js";
+import { fuzzyMentions } from "./fuzzy.js";
 import { COLOR_WORDS, findSpatialPhrases, selectRuleTip } from "./lexicon.js";
 
 function escapeRegex(value: string): string {
@@ -28,7 +29,10 @@ function termToRegex(term: string): RegExp {
 }
 
 function textMentionsAny(text: string, terms: string[]): boolean {
-  return terms.some((term) => term.trim().length > 0 && termToRegex(term).test(text));
+  const usable = terms.filter((term) => term.trim().length > 0);
+  if (usable.some((term) => termToRegex(term).test(text))) return true;
+  // Speech recognition slips ("lamb" for lamp, "bet" for bed): fall back to conservative fuzzy matching.
+  return usable.some((term) => fuzzyMentions(text, term));
 }
 
 function getObjectTerms(

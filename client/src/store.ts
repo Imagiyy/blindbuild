@@ -9,6 +9,8 @@ import {
   type GameCountdownPayload,
   type GameDebriefPayload,
   type GameRevealPayload,
+  type SurveySubmitAck,
+  type SurveySubmitPayload,
   type GameTickPayload,
   type Placement,
   type PlayerSummary,
@@ -85,6 +87,7 @@ export interface GameStoreState {
   sendUtterance: (payload: ChatUtterancePayload) => void;
   markDone: () => void;
   nextRound: () => void;
+  submitSurvey: (payload: SurveySubmitPayload) => Promise<boolean>;
   clearError: () => void;
   leaveRoom: () => void;
 }
@@ -265,6 +268,15 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
   nextRound: () => {
     socket.emit(CLIENT_EVENTS.GAME_NEXT_ROUND, {});
   },
+
+  submitSurvey: (payload) =>
+    new Promise<boolean>((resolve) => {
+      socket
+        .timeout(ACK_TIMEOUT_MS)
+        .emit(CLIENT_EVENTS.SURVEY_SUBMIT, payload, (err: Error | null, ack?: SurveySubmitAck) => {
+          resolve(!err && Boolean(ack?.ok));
+        });
+    }),
 
   clearError: () => {
     set({ error: null });

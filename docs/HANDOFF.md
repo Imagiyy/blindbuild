@@ -95,3 +95,9 @@ Append-only coordination log across lanes.
 - **Verified:** `npm run check` (59 shared + 53 server tests), `npm run format:check`, `npm run build`, `npm run e2e` (**4/4** incl. new `e2e/voice.spec.ts`: two real Chrome contexts with a fake mic reach "Talking with …" and mute works), and the fairness sim.
 - **How to test:** two devices on the deployed HTTPS URL (or two Chrome profiles on localhost), create + join, and the header chip turns green, "Talking with <name>". Speak; the partner hears it. Click the chip to turn voice off.
 - **Known gaps:** No TURN server is configured by default, so a few strict networks will show "Voice failed" (fallback: phone call). Live LLM debrief not yet exercised (no `.env`). Not deployed yet. Playtest numbers still `[PENDING]`.
+
+### 2026-12-24 — Playtest-readiness upgrade (orchestrator, contract v1.3)
+
+- **Done:** echo guard for open-mic speech (`client/src/voice/voiceActivity.ts`), fuzzy object matching in attribution (`shared/src/attribution/fuzzy.ts`), `previousTotal` on `game:reveal` + "+N vs last round" badge, 2-question survey after round 3 (`survey:submit`, `survey_responses` table, `npm run -w server playtest:report`), demo class auto-seeded on boot when missing (`SEED_DEMO_ON_BOOT=false` disables; seed moved to `server/src/db/seedDemo.ts`), room-code brute-force guard (15 failed joins / 5 min / IP).
+- **Verified:** `npm run check` (62 shared + 55 server), format, build, `npm run e2e` 6/6 (new: phone-landscape layout, 3-round badge + survey).
+- **Use after playtests:** `DB_PATH=<absolute path> npm run -w server playtest:report -- --since=2026-12-25` (demo data excluded).

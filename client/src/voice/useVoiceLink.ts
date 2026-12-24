@@ -6,6 +6,7 @@ import {
 } from "@bb/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { socket } from "../net/socket.js";
+import { clearPartnerLevels, recordPartnerLevel } from "./voiceActivity.js";
 
 /**
  * Peer-to-peer voice between the two players (WebRTC audio).
@@ -105,6 +106,7 @@ export function useVoiceLink({
     }
     void audioCtxRef.current?.close().catch(() => undefined);
     audioCtxRef.current = null;
+    clearPartnerLevels();
     setPartnerSpeaking(false);
   }, []);
 
@@ -128,7 +130,9 @@ export function useVoiceLink({
           let sum = 0;
           for (const v of buf) sum += v * v;
           const rms = Math.sqrt(sum / buf.length);
-          setPartnerSpeaking(rms > SPEAKING_RMS_THRESHOLD);
+          const speaking = rms > SPEAKING_RMS_THRESHOLD;
+          recordPartnerLevel(speaking);
+          setPartnerSpeaking(speaking);
         }, 150);
       } catch {
         // The meter is cosmetic: ignore failures.

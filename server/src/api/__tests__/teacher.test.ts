@@ -3,7 +3,7 @@ import type { RoundRecord } from "@bb/shared";
 import express from "express";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTeacherRouter } from "../teacher.js";
-import { DEMO_CLASS_ID, DEMO_TEACHER_KEY, seedDemoDatabase } from "../../../scripts/seedDemo.js";
+import { DEMO_CLASS_ID, DEMO_TEACHER_KEY, seedDemoDatabase } from "../../db/seedDemo.js";
 import { createRepository, openDatabase, type Repository } from "../../db/sqlite.js";
 import {
   buildClassCsv,

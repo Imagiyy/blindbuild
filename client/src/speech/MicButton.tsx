@@ -11,6 +11,7 @@ import { MicIcon } from "../game/Icons.js";
 import { clearSharedSpeechOwner, updateSharedSpeechStatus } from "./speechStatus.js";
 import type { SpeechController, SpeechStatus } from "./speechTypes.js";
 import { useSpeech } from "./useSpeech.js";
+import { looksLikePartnerEcho } from "../voice/voiceActivity.js";
 
 export interface MicButtonProps {
   role: Role;
@@ -50,11 +51,23 @@ export function MicButton({
   onSendRef.current = onSendUtterance;
   onLocalInterimRef.current = onLocalInterim;
 
+  // Echo guard (open mic only): drop results that were mostly the partner's voice from our speaker.
+  // Push-to-talk is an explicit "this is me", so it is never filtered.
+  const openMicRef = useRef(openMic);
+  openMicRef.current = openMic;
+  const utteranceStartRef = useRef<number | null>(null);
+
   const internalSpeech = useSpeech({
     enabled: !externalSpeech && !disabled,
     onFinal: (text, confidence) => {
+      const startedAt = utteranceStartRef.current ?? Date.now() - 3_000;
+      utteranceStartRef.current = null;
       onLocalInterimRef.current?.("");
       updateSharedSpeechStatus(ownerId, { localInterim: "", activeRole: role });
+      if (openMicRef.current && looksLikePartnerEcho(Date.now() - startedAt)) {
+        console.info("[speech] dropped likely echo of partner:", text);
+        return;
+      }
       onSendRef.current?.({
         text,
         final: true,
@@ -63,6 +76,9 @@ export function MicButton({
       });
     },
     onInterim: (text) => {
+      if (utteranceStartRef.current === null) utteranceStartRef.current = Date.now();
+      if (openMicRef.current && looksLikePartnerEcho(Date.now() - utteranceStartRef.current))
+        return;
       onSendRef.current?.({ text, final: false, source: "speech" });
     },
   });

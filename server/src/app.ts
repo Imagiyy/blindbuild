@@ -288,6 +288,21 @@ export function createBlindBuildServer(options: BlindBuildServerOptions = {}): B
       controller.handleRtcSignal(socket, payload);
     });
 
+    socket.on(CLIENT_EVENTS.SURVEY_SUBMIT, (raw, ack) => {
+      const payload = parsePayload(
+        ClientEventSchemas[CLIENT_EVENTS.SURVEY_SUBMIT],
+        raw,
+        CLIENT_EVENTS.SURVEY_SUBMIT,
+        socket.id,
+        quiet,
+      );
+      if (!payload) {
+        if (typeof ack === "function") ack({ ok: false, error: "Invalid survey" });
+        return;
+      }
+      controller.handleSurveySubmit(socket, payload, typeof ack === "function" ? ack : undefined);
+    });
+
     socket.on("disconnect", (reason) => {
       if (!quiet) {
         console.info(`[socket] disconnected: ${socket.id} (${reason})`);
