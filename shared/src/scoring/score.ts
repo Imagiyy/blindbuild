@@ -167,8 +167,16 @@ export function scoreBuild(
 
   let positionSum = 0;
 
+  const exactlyPlaced = new Set<string>();
+
   for (const pair of match.matched) {
     targetToBuild.set(pair.target.id, pair.build);
+    if (
+      pair.distance === 0 &&
+      (pair.target.onTopOf === undefined) === (pair.build.onTopOf === undefined)
+    ) {
+      exactlyPlaced.add(pair.target.id);
+    }
 
     const def = catalog[pair.target.kind];
     let itemScore = distanceToScore(pair.distance);
@@ -299,6 +307,12 @@ export function scoreBuild(
     }
     if (!evaluation.anchorPresent) {
       // Missing anchor: blame the missing anchor, not the correctly placed subject
+      continue;
+    }
+    if (exactlyPlaced.has(rel.subjectId)) {
+      // The subject is exactly where it belongs, so the ANCHOR moved. The relation still counts
+      // against relationScore, but the error is reported on the anchor (it has its own position
+      // error), not on the correctly placed subject. Example: lamp mirrored -> no error on the bed.
       continue;
     }
 

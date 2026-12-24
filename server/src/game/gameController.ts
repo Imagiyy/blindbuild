@@ -12,6 +12,7 @@ import {
   type RoomJoinPayload,
   type RoomRejoinPayload,
   type RoundRecord,
+  type RtcSignalPayload,
   type Scene,
   type ServerToClientEvents,
   type Utterance,
@@ -31,6 +32,9 @@ import { shouldAllowInterim } from "./utteranceThrottle.js";
 
 type TypedIO = Server<ClientToServerEvents, ServerToClientEvents>;
 type TypedSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
+
+export const DEMO_TIME_LIMIT_SEC = 90;
+const RTC_SIGNALS_PER_MINUTE = 300;
 
 interface RoomTimers {
   countdown?: NodeJS.Timeout;
@@ -58,6 +62,7 @@ export class GameController {
   private readonly repo: Repository;
   private readonly scenes: readonly Scene[];
   private readonly timers = new Map<string, RoomTimers>();
+  private readonly rtcRate = new Map<string, number[]>();
   private readonly countdownTickMs: number;
   private readonly gameTickMs: number;
   private readonly pauseTimeoutMs: number;
@@ -101,6 +106,13 @@ export class GameController {
     return this.scenes.find((s) => s.id === sceneId) ?? getSceneById(sceneId) ?? null;
   }
 
+  /** Scene as played in this room: demo rooms cap the timer (BUILD_BRIEF §15). */
+  private sceneForRoom(room: Pick<Room, "sceneId" | "demo">): Scene | null {
+    const scene = this.getScene(room.sceneId);
+    if (!scene || !room.demo || scene.timeLimitSec <= DEMO_TIME_LIMIT_SEC) return scene;
+    return { ...scene, timeLimitSec: DEMO_TIME_LIMIT_SEC };
+  }
+
   private getTimers(roomCode: string): RoomTimers {
     let entry = this.timers.get(roomCode);
     if (!entry) {
@@ -137,7 +149,7 @@ export class GameController {
   }
 
   private broadcastState(room: Room): void {
-    const scene = this.getScene(room.sceneId);
+    const scene = this.sceneForRoom(room);
     for (const player of room.players) {
       if (!player.socketId) continue;
       this.io
@@ -183,7 +195,7 @@ export class GameController {
 
     // Populate initial remainingSec right as countdown transitions to playing.
     if (room.phase === "ready" && nextRoom.phase === "playing") {
-      const scene = this.getScene(nextRoom.sceneId);
+      const scene = this.sceneForRoom(nextRoom);
       if (scene) {
         nextRoom.remainingSec = scene.timeLimitSec;
         for (const eff of effects) {
@@ -245,7 +257,7 @@ export class GameController {
           const timers = this.getTimers(roomCode);
           timers.tick = setInterval(() => {
             const liveRoom = this.rooms.getRoom(roomCode);
-            const scene = this.getScene(liveRoom?.sceneId ?? null);
+            const scene = liveRoom ? this.sceneForRoom(liveRoom) : null;
             if (!liveRoom || !scene) {
               this.clearTimer(roomCode, "tick");
               return;
@@ -282,7 +294,7 @@ export class GameController {
   }
 
   private handleReveal(room: Room): void {
-    const scene = this.getScene(room.sceneId);
+    const scene = this.sceneForRoom(room);
     if (!scene) return;
 
     const score = scoreBuild(scene, room.build);
@@ -400,6 +412,7 @@ export class GameController {
       classCode: payload.classCode,
       classId,
       now: Date.now(),
+      demo: payload.demo ?? false,
     });
     void socket.join(room.roomCode);
     this.broadcastState(room);
@@ -453,7 +466,7 @@ export class GameController {
 
     void socket.join(result.room.roomCode);
     if (result.isSpectator) {
-      const scene = this.getScene(result.room.sceneId);
+      const scene = this.sceneForRoom(result.room);
       socket.emit(SERVER_EVENTS.ROOM_STATE, publicStateFor(result.room, result.playerId, scene));
     } else {
       this.dispatch(result.room.roomCode, {
@@ -463,7 +476,7 @@ export class GameController {
       });
     }
 
-    const scene = this.getScene(result.room.sceneId);
+    const scene = this.sceneForRoom(result.room);
     if (
       scene &&
       result.room.score &&
@@ -540,7 +553,7 @@ export class GameController {
       socket.emit(SERVER_EVENTS.ERROR, { code: "NOT_BUILDER", message: "Spectators cannot build" });
       return;
     }
-    const scene = this.getScene(lookup.room.sceneId);
+    const scene = this.sceneForRoom(lookup.room);
     if (!scene) {
       socket.emit(SERVER_EVENTS.ERROR, { code: "NO_SCENE", message: "No scene selected" });
       return;
@@ -612,7 +625,30 @@ export class GameController {
     });
   }
 
+  /**
+   * Relay WebRTC signalling to the OTHER player in the room only.
+   * Spectators can't take part in the voice link. Audio itself is peer-to-peer and never touches the server.
+   */
+  handleRtcSignal(socket: TypedSocket, payload: RtcSignalPayload): void {
+    const lookup = this.rooms.findBySocket(socket.id);
+    if (!lookup || lookup.isSpectator) return;
+
+    const now = Date.now();
+    const recent = (this.rtcRate.get(socket.id) ?? []).filter((t) => now - t < 60_000);
+    if (recent.length >= RTC_SIGNALS_PER_MINUTE) return;
+    recent.push(now);
+    this.rtcRate.set(socket.id, recent);
+
+    const partner = lookup.room.players.find((p) => p.id !== lookup.playerId);
+    if (!partner?.socketId) return;
+    this.io.to(partner.socketId).emit(SERVER_EVENTS.RTC_SIGNAL, {
+      fromPlayerId: lookup.playerId,
+      ...payload,
+    });
+  }
+
   handleDisconnect(socket: TypedSocket): void {
+    this.rtcRate.delete(socket.id);
     const lookup = this.rooms.unbindSocket(socket.id);
     if (!lookup) return;
 

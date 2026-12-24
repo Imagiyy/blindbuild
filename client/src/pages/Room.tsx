@@ -36,6 +36,7 @@ import {
   validateClientPlacement,
 } from "../game/placementUtils.js";
 import { MicButtonSlot, TranscriptPanelSlot } from "../game/slots.js";
+import { VoiceControl } from "../voice/VoiceControl.js";
 import { useGameStore } from "../game/storeAdapter.js";
 import { UI_STRINGS, getViHint, loadViHintsPref, saveViHintsPref } from "../i18n.js";
 
@@ -544,6 +545,7 @@ export function Room() {
   }
 
   const youPlayer = roomState.players.find((p) => p.id === roomState.you.playerId);
+  const partnerPlayer = roomState.players.find((p) => p.id !== roomState.you.playerId);
   const canStartReady = roomState.players.length >= 2 && !roomState.you.isSpectator;
   const targetCount = scene.target?.length ?? scene.tray.reduce((sum, item) => sum + item.count, 0);
 
@@ -558,14 +560,25 @@ export function Room() {
         role={role}
         viHints={viHints}
         onToggleViHints={toggleVi}
-        isDemo={isDemoQueryActive()}
+        isDemo={roomState.demo === true || isDemoQueryActive()}
         isMock={isMockMode()}
         connected={store.connected}
         compact={phase === "playing"}
         rightSlot={
-          phase === "playing" ? (
-            <TimerBadge remainingSec={store.remainingSec} paused={roomState.paused} />
-          ) : null
+          <>
+            {!isMockMode() && !roomState.you.isSpectator ? (
+              <VoiceControl
+                selfId={roomState.you.playerId}
+                partnerId={partnerPlayer?.id ?? null}
+                partnerName={partnerPlayer?.name}
+                partnerConnected={partnerPlayer?.connected ?? false}
+                compact={phase === "playing"}
+              />
+            ) : null}
+            {phase === "playing" ? (
+              <TimerBadge remainingSec={store.remainingSec} paused={roomState.paused} />
+            ) : null}
+          </>
         }
       />
 

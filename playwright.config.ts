@@ -41,6 +41,11 @@ export default defineConfig({
     screenshot: "only-on-failure",
     video: "retain-on-failure",
     ...browserLaunchOptions,
+    // Fake mic + auto-accepted permission prompt, so the WebRTC voice link can be tested headless.
+    launchOptions: {
+      args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"],
+    },
+    permissions: ["microphone"],
   },
   webServer: {
     command:

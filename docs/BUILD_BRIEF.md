@@ -257,6 +257,7 @@ Client → server:
 | `chat:utterance` | `{ text, final, source, confidence? }` | either role; interim results are throttled to at most 4/sec and broadcast but not stored |
 | `game:done` | `{}` | builder ends early |
 | `game:nextRound` | `{}` | swap roles, next scene |
+| `rtc:signal` (v1.2) | `{ description? , candidate? , hello? }` | WebRTC voice signalling; the server relays it to the other player only |
 
 Server → client:
 | Event | Payload |
@@ -268,6 +269,7 @@ Server → client:
 | `chat:utterance` | broadcast to both, so both see the live transcript |
 | `game:reveal` | `{ target, build, score }`, sent to both at the same moment |
 | `game:debrief` | `{ debrief, evidence }`, may arrive a few seconds after reveal |
+| `rtc:signal` (v1.2) | `{ fromPlayerId, description?, candidate?, hello? }` |
 | `error` | `{ code, message }` |
 
 Role filtering: `room:state` for the builder must never contain `target`. Lane F writes a test that asserts this.
@@ -464,6 +466,7 @@ Scenes are JSON, validated by a zod schema at startup. They must pass a `validat
 | Failure | Fallback |
 |---|---|
 | Web Speech unsupported or denied | typed chat (always present anyway) |
+| Voice call can't connect (strict NAT, no TURN) | the chip shows "Voice failed": use a phone call; set TURN_* env vars to fix it |
 | LLM down, slow (>8s) or bad JSON | template debrief, same UI, `source: "template"` |
 | Partner disconnects | timer pauses 60s, rejoin with stored playerId (localStorage) |
 | Hosting down during judging | README has a local quickstart; the demo video shows everything |

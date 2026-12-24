@@ -61,6 +61,8 @@ export interface Room {
   debrief: Debrief | null;
   utteranceThrottle: Map<string, number[]>;
   persisted: boolean;
+  /** Demo rooms cap each round at DEMO_TIME_LIMIT_SEC (BUILD_BRIEF §15). */
+  demo: boolean;
 }
 
 export type JoinRoomResult =
@@ -155,7 +157,13 @@ export class RoomManager {
   createRoom(
     name: string,
     socketId: string | null,
-    options?: { classCode?: string; classId?: string; now?: number; playerId?: string },
+    options?: {
+      classCode?: string;
+      classId?: string;
+      now?: number;
+      playerId?: string;
+      demo?: boolean;
+    },
   ): { room: Room; player: PlayerRecord } {
     const now = options?.now ?? Date.now();
     const roomCode = generateRoomCode(this.rooms);
@@ -198,6 +206,7 @@ export class RoomManager {
       debrief: null,
       utteranceThrottle: new Map(),
       persisted: false,
+      demo: options?.demo ?? false,
     };
 
     this.rooms.set(roomCode, room);

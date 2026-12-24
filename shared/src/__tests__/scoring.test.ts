@@ -29,6 +29,18 @@ describe("scoreBuild core behavior (§9.7)", () => {
     }
   });
 
+  it("does not blame a correctly placed anchor when only its neighbour moved", () => {
+    const build = cloneTarget(bedroom);
+    const lampRed = build.find((p) => p.id === "lamp_red")!;
+    lampRed.x = 3;
+    lampRed.y = 1;
+
+    const result = scoreBuild(bedroom, build);
+    expect(result.errors.map((e) => e.instanceId)).toEqual(["lamp_red"]);
+    // The broken relation still lowers relationScore.
+    expect(result.relationScore).toBeLessThan(100);
+  });
+
   it("flags a lamp mirrored to the other side of the bed as wrong_side referencing bed", () => {
     const build = cloneTarget(bedroom);
     const lampRed = build.find((p) => p.id === "lamp_red")!;

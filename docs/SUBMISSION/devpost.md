@@ -14,7 +14,7 @@ Blind Build is a two-player browser speaking game with no student accounts:
 
 - **Describer** sees a finished top-down room (bedroom, classroom, kitchen, living room, hotel lobby, or hospital ward).
 - **Builder** sees the empty floor with fixed anchors (door, window, rug) and a tray containing distractors such as a red lamp and a blue lamp.
-- Players talk aloud via Chrome's Web Speech API (push-to-talk default) with an always-visible typed chat fallback.
+- Players talk over a built-in peer-to-peer voice call (WebRTC, no audio stored), so they can play from different places. Each player's words are transcribed on their own device with Chrome's Web Speech API (push-to-talk default), and a typed chat fallback is always visible.
 - When the Builder clicks **Done**, both rooms reveal side by side, overlay with color-blind-safe badges and arrows, and display a deterministic score out of 100.
 - The debrief links each mistake to verbatim quotes: _"You said 'beside the bed' — try 'to the left of the bed' because 'beside' doesn't say which side."_
 - Players swap roles next round and can toggle **VI hints** for Vietnamese vocabulary glosses.

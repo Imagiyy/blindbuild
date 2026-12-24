@@ -22,6 +22,7 @@
 
 ## Features
 
+- **Built-in voice call:** The two players talk over a peer-to-peer WebRTC audio link set up through the game socket (audio never touches the server), with mute, a partner-speaking indicator, and an off switch for pairs sitting in the same room. Each player's speech is still transcribed on their own device, so every quote is attributed to the right speaker.
 - **Real information gap:** The Describer sees a furnished top-down room. The Builder sees an empty floor with fixed anchors (door, window, rug) and a tray that includes distractors (for example, a red lamp and a blue lamp).
 - **Server-enforced secrecy:** The Builder never receives `scene.target` before reveal. The Describer never sees the live build during play — only `"Partner has placed N objects"`.
 - **Deterministic scoring (no AI):** Pure TypeScript functions match objects, score position (60%) and spatial relations (40%), detect `wrong_side`, `wrong_depth`, `wrong_color`, `wrong_support`, `wrong_rotation`, `missing`, and `extra`, and award 0–3 stars.
@@ -66,15 +67,17 @@ npm start
 
 All variables are listed in [`.env.example`](.env.example).
 
-| Variable              | Default                     | Purpose                                                                             |
-| --------------------- | --------------------------- | ----------------------------------------------------------------------------------- |
-| `PORT`                | `3000`                      | HTTP and Socket.IO port for Express                                                 |
-| `ANTHROPIC_API_KEY`   | _(empty)_                   | API key for optional LLM debrief wording; falls back to templates when unset        |
-| `LLM_MODEL`           | `claude-haiku-5-5`          | Anthropic model identifier used by debrief generation                               |
-| `LLM_ENABLED`         | `true`                      | Set to `false` to force deterministic template debriefs                             |
-| `TEACHER_SECRET_SALT` | `change-me`                 | Salt used to SHA-256 hash teacher dashboard keys in SQLite                          |
-| `PUBLIC_URL`          | `http://localhost:3000`     | Allowed CORS origin and canonical service URL                                       |
-| `DB_PATH`             | `server/data/blindbuild.db` | Optional override for the SQLite file path (used by e2e tests and persistent disks) |
+| Variable                                         | Default                     | Purpose                                                                             |
+| ------------------------------------------------ | --------------------------- | ----------------------------------------------------------------------------------- |
+| `PORT`                                           | `3000`                      | HTTP and Socket.IO port for Express                                                 |
+| `ANTHROPIC_API_KEY`                              | _(empty)_                   | API key for optional LLM debrief wording; falls back to templates when unset        |
+| `LLM_MODEL`                                      | `claude-haiku-5-5`          | Anthropic model identifier used by debrief generation                               |
+| `LLM_ENABLED`                                    | `true`                      | Set to `false` to force deterministic template debriefs                             |
+| `TEACHER_SECRET_SALT`                            | `change-me`                 | Salt used to SHA-256 hash teacher dashboard keys in SQLite                          |
+| `PUBLIC_URL`                                     | `http://localhost:3000`     | Allowed CORS origin and canonical service URL                                       |
+| `DB_PATH`                                        | `server/data/blindbuild.db` | Optional override for the SQLite file path (used by e2e tests and persistent disks) |
+| `STUN_URLS`                                      | Google public STUN          | Comma-separated STUN URLs for the voice call                                        |
+| `TURN_URL` / `TURN_USERNAME` / `TURN_CREDENTIAL` | _(empty)_                   | Optional TURN relay for strict NATs (campus Wi-Fi, mobile data)                     |
 
 Never commit `.env` files or API keys.
 

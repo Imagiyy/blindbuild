@@ -91,6 +91,15 @@ export interface GameStoreState {
 
 const initialSession = getStoredSession();
 
+/** `?demo=1` on the Home page creates a demo room (90s timer, Demo badge). */
+function isDemoUrl(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).get("demo") === "1";
+  } catch {
+    return false;
+  }
+}
+
 function normalizeClassCode(classCode?: string): string | undefined {
   const trimmed = classCode?.trim();
   return trimmed && trimmed.length > 0 ? trimmed : undefined;
@@ -126,9 +135,12 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
   createRoom: (name, classCode) =>
     new Promise<RoomCreateAck>((resolve, reject) => {
       const normalizedClassCode = normalizeClassCode(classCode);
-      const payload = normalizedClassCode
-        ? { name: name.trim(), classCode: normalizedClassCode }
-        : { name: name.trim() };
+      const demo = isDemoUrl();
+      const payload = {
+        name: name.trim(),
+        ...(normalizedClassCode ? { classCode: normalizedClassCode } : {}),
+        ...(demo ? { demo: true } : {}),
+      };
 
       socket
         .timeout(ACK_TIMEOUT_MS)

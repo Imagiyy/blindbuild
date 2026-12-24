@@ -88,6 +88,22 @@ export function createBlindBuildServer(options: BlindBuildServerOptions = {}): B
     });
   });
 
+  // ICE servers for the in-game voice link. STUN is enough on most home/office networks;
+  // set TURN_URL/TURN_USERNAME/TURN_CREDENTIAL for strict NATs (campus Wi-Fi, mobile carriers).
+  app.get("/api/rtc-config", (_req, res) => {
+    const iceServers: { urls: string | string[]; username?: string; credential?: string }[] = [
+      { urls: (process.env.STUN_URLS ?? "stun:stun.l.google.com:19302").split(",") },
+    ];
+    if (process.env.TURN_URL) {
+      iceServers.push({
+        urls: process.env.TURN_URL.split(","),
+        username: process.env.TURN_USERNAME,
+        credential: process.env.TURN_CREDENTIAL,
+      });
+    }
+    res.json({ iceServers });
+  });
+
   app.use("/api/rounds", createRoundsRouter(repo));
   app.use("/api/teacher", createTeacherRouter(repo));
 
@@ -258,6 +274,18 @@ export function createBlindBuildServer(options: BlindBuildServerOptions = {}): B
       );
       if (!payload) return;
       controller.handleNextRound(socket);
+    });
+
+    socket.on(CLIENT_EVENTS.RTC_SIGNAL, (raw) => {
+      const payload = parsePayload(
+        ClientEventSchemas[CLIENT_EVENTS.RTC_SIGNAL],
+        raw,
+        CLIENT_EVENTS.RTC_SIGNAL,
+        socket.id,
+        quiet,
+      );
+      if (!payload) return;
+      controller.handleRtcSignal(socket, payload);
     });
 
     socket.on("disconnect", (reason) => {

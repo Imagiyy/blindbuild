@@ -87,6 +87,9 @@ export function publicStateFor(
   if (room.roundId) {
     state.roundId = room.roundId;
   }
+  if (room.demo) {
+    state.demo = true;
+  }
   if (includeBuild) {
     state.build = room.build;
   }

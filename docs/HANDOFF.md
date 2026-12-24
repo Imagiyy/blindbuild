@@ -7,6 +7,8 @@ Append-only coordination log across lanes.
 - **2026-12-24 — `contract-v1` frozen (M0):** Initial `shared/src/types.ts`, `shared/src/schemas.ts`, `shared/src/events.ts`, `shared/src/catalog.ts` (31 object kinds), and 2 validated scenes (`tutorial`, `bedroom_a2`).
 - **2026-12-24 — `contract-v1.1` (M1 integration):** Added `"living_room"` to `SceneTheme` (`shared/src/types.ts`) and `SceneThemeSchema` (`shared/src/schemas.ts`), updated `living_b1.json`, and added its floor palette in `RoomCanvas.tsx`.
 
+- **2026-12-24 — `contract-v1.2`:** additive: `demo?` on `room:create` / `room:state`; new `rtc:signal` event both ways (see `shared/src/events.ts`). No lane needs to change existing code.
+
 ## Requests
 
 - **Lane C → Orchestrator:** Consider adding `"living_room"` to `SceneTheme` in `shared/src/types.ts` and `SceneThemeSchema` in `shared/src/schemas.ts`. Currently `shared/src/scenes/living_b1.json` uses `"office"` to pass frozen `contract-v1`.
@@ -86,3 +88,10 @@ Append-only coordination log across lanes.
   - `.env.example`: documented optional `DB_PATH`.
   - `README.md` + `docs/screens/*.png`: updated status to complete `m2` MVP, added `seed:demo` / `debrief:try` / workspace layout details, and embedded all live screenshots.
 - **Noted for Playtest 0–2 (intentional/manual):** `?demo=1` shows the Demo badge and defaults `tutorial` in mock mode (live rooms already default to `tutorial`, though `?demo=1` does not yet override the live server's timer to 90s); `bed_1` gets a `wrong_side` relation note when its paired `lamp_red` moves to the other side (flagged for playtest fairness review); live Anthropic API + real Chrome mic + Render deploy + Playtest 2 numbers in `docs/SUBMISSION/` remain manual steps.
+
+### 2026-12-24 — Post-M2 upgrade (orchestrator)
+
+- **Done:** In-game peer-to-peer voice call (`client/src/voice/useVoiceLink.ts`, `VoiceControl.tsx` in the Room header; server relay `GameController.handleRtcSignal`; `GET /api/rtc-config`). Server-side demo rooms (90 s cap). Scoring no longer blames correctly placed anchors. Route-level code splitting. Docs: README, DEMO_RUNBOOK §3b, devpost.md, .env.example (STUN/TURN).
+- **Verified:** `npm run check` (59 shared + 53 server tests), `npm run format:check`, `npm run build`, `npm run e2e` (**4/4** incl. new `e2e/voice.spec.ts`: two real Chrome contexts with a fake mic reach "Talking with …" and mute works), and the fairness sim.
+- **How to test:** two devices on the deployed HTTPS URL (or two Chrome profiles on localhost), create + join, and the header chip turns green, "Talking with <name>". Speak; the partner hears it. Click the chip to turn voice off.
+- **Known gaps:** No TURN server is configured by default, so a few strict networks will show "Voice failed" (fallback: phone call). Live LLM debrief not yet exercised (no `.env`). Not deployed yet. Playtest numbers still `[PENDING]`.

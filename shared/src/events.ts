@@ -16,7 +16,7 @@ import {
 } from "./schemas.js";
 
 /**
- * Contract version: v1 (frozen at M0).
+ * Contract version: v1.2 (v1 frozen at M0; v1.1 living_room theme; v1.2 demo flag + rtc:signal voice relay).
  * Only the orchestrator edits shared/src/types.ts and shared/src/events.ts.
  * Request changes in docs/HANDOFF.md under "## Requests".
  */
@@ -31,6 +31,7 @@ export const CLIENT_EVENTS = {
   CHAT_UTTERANCE: "chat:utterance",
   GAME_DONE: "game:done",
   GAME_NEXT_ROUND: "game:nextRound",
+  RTC_SIGNAL: "rtc:signal",
 } as const;
 
 export const SERVER_EVENTS = {
@@ -41,6 +42,7 @@ export const SERVER_EVENTS = {
   CHAT_UTTERANCE: "chat:utterance",
   GAME_REVEAL: "game:reveal",
   GAME_DEBRIEF: "game:debrief",
+  RTC_SIGNAL: "rtc:signal",
   ERROR: "error",
 } as const;
 
@@ -49,6 +51,8 @@ export const SERVER_EVENTS = {
 export const RoomCreatePayloadSchema = z.object({
   name: z.string().trim().min(1).max(32),
   classCode: z.string().trim().min(4).max(12).optional(),
+  /** v1.2: demo rooms cap every round timer at 90s and show a Demo badge. */
+  demo: z.boolean().optional(),
 });
 export type RoomCreatePayload = z.infer<typeof RoomCreatePayloadSchema>;
 
@@ -167,6 +171,8 @@ export const RoomStatePayloadSchema = z.object({
   placedCount: z.number().int().nonnegative(),
   build: z.array(PlacementSchema).optional(),
   roundId: z.string().optional(),
+  /** v1.2 */
+  demo: z.boolean().optional(),
 });
 export type RoomStatePayload = z.infer<typeof RoomStatePayloadSchema>;
 
@@ -207,6 +213,40 @@ export const ServerErrorPayloadSchema = z.object({
 });
 export type ServerErrorPayload = z.infer<typeof ServerErrorPayloadSchema>;
 
+// --- v1.2: WebRTC voice signalling (relayed by the server to the other player only) ---
+
+export const RtcDescriptionSchema = z.object({
+  type: z.enum(["offer", "answer"]),
+  sdp: z.string().max(20_000),
+});
+
+export const RtcCandidateSchema = z.object({
+  candidate: z.string().max(2_000),
+  sdpMid: z.string().max(64).nullable().optional(),
+  sdpMLineIndex: z.number().int().min(0).max(64).nullable().optional(),
+  usernameFragment: z.string().max(256).nullable().optional(),
+});
+
+export const RtcSignalPayloadSchema = z
+  .object({
+    description: RtcDescriptionSchema.optional(),
+    candidate: RtcCandidateSchema.nullable().optional(),
+    /** "hello" asks the partner to (re)start negotiation, e.g. after a reload. */
+    hello: z.literal(true).optional(),
+  })
+  .refine((v) => v.description || v.candidate !== undefined || v.hello, {
+    message: "rtc:signal needs description, candidate or hello",
+  });
+export type RtcSignalPayload = z.infer<typeof RtcSignalPayloadSchema>;
+
+export const RtcSignalRelayPayloadSchema = z.object({
+  fromPlayerId: z.string().min(1),
+  description: RtcDescriptionSchema.optional(),
+  candidate: RtcCandidateSchema.nullable().optional(),
+  hello: z.literal(true).optional(),
+});
+export type RtcSignalRelayPayload = z.infer<typeof RtcSignalRelayPayloadSchema>;
+
 export const ClientEventSchemas = {
   [CLIENT_EVENTS.ROOM_CREATE]: RoomCreatePayloadSchema,
   [CLIENT_EVENTS.ROOM_JOIN]: RoomJoinPayloadSchema,
@@ -217,6 +257,7 @@ export const ClientEventSchemas = {
   [CLIENT_EVENTS.CHAT_UTTERANCE]: ChatUtterancePayloadSchema,
   [CLIENT_EVENTS.GAME_DONE]: GameDonePayloadSchema,
   [CLIENT_EVENTS.GAME_NEXT_ROUND]: GameNextRoundPayloadSchema,
+  [CLIENT_EVENTS.RTC_SIGNAL]: RtcSignalPayloadSchema,
 } as const;
 
 export const ServerEventSchemas = {
@@ -227,6 +268,7 @@ export const ServerEventSchemas = {
   [SERVER_EVENTS.CHAT_UTTERANCE]: UtteranceSchema,
   [SERVER_EVENTS.GAME_REVEAL]: GameRevealPayloadSchema,
   [SERVER_EVENTS.GAME_DEBRIEF]: GameDebriefPayloadSchema,
+  [SERVER_EVENTS.RTC_SIGNAL]: RtcSignalRelayPayloadSchema,
   [SERVER_EVENTS.ERROR]: ServerErrorPayloadSchema,
 } as const;
 
@@ -246,6 +288,7 @@ export interface ClientToServerEvents {
   [CLIENT_EVENTS.CHAT_UTTERANCE]: (payload: ChatUtterancePayload) => void;
   [CLIENT_EVENTS.GAME_DONE]: (payload: GameDonePayload) => void;
   [CLIENT_EVENTS.GAME_NEXT_ROUND]: (payload: GameNextRoundPayload) => void;
+  [CLIENT_EVENTS.RTC_SIGNAL]: (payload: RtcSignalPayload) => void;
 }
 
 export interface ServerToClientEvents {
@@ -256,5 +299,6 @@ export interface ServerToClientEvents {
   [SERVER_EVENTS.CHAT_UTTERANCE]: (payload: z.infer<typeof UtteranceSchema>) => void;
   [SERVER_EVENTS.GAME_REVEAL]: (payload: GameRevealPayload) => void;
   [SERVER_EVENTS.GAME_DEBRIEF]: (payload: GameDebriefPayload) => void;
+  [SERVER_EVENTS.RTC_SIGNAL]: (payload: RtcSignalRelayPayload) => void;
   [SERVER_EVENTS.ERROR]: (payload: ServerErrorPayload) => void;
 }

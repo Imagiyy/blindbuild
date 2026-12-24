@@ -31,9 +31,17 @@ Use this checklist before every live pitch, judging walkthrough, or recorded dem
 3. Do one 5-second voice sanity check in the Starter Room (`tutorial`) before going live.
 4. Keep earbuds handy if demoing with speakers on to avoid feedback echo.
 
+## 3b. Voice call between devices
+
+- The header chip shows **Talking with <name>** once the peer-to-peer voice call connects (usually 1–3 s after both players are in the lobby).
+- **Separate rooms or remote:** keep voice ON and wear headphones/earbuds, otherwise the partner's voice from your speaker can get transcribed as yours.
+- **Same table (recording the video):** click the chip to turn voice OFF and talk face to face. Push-to-talk still captures each player's own words.
+- **"Voice failed"** = strict network (no TURN configured). Fall back to a phone call and keep playing; set `TURN_URL`/`TURN_USERNAME`/`TURN_CREDENTIAL` on the server to fix it permanently.
+- If the chip says **Tap to hear partner**, the browser blocked autoplay. Tap it once.
+
 ## 4. Using `?demo=1`
 
-- Append `?demo=1` to the room URL (for example: `/room/ABCD?demo=1`) or start from `/?demo=1`.
+- Start from `/?demo=1` and click **Create game**: the server marks the room as a demo room, so **every round for both players** is capped at 90 s (enforced server-side since v1.2).
 - `?demo=1` shows a **Demo** badge in the header and caps the round timer at **90 seconds** so you can demonstrate time-pressure pacing without waiting 3–5 minutes.
 - For fast recorded run-throughs of a specific UI state, `?mock=1&phase=debrief` previews the mock reveal/debrief UI without a partner.
 
