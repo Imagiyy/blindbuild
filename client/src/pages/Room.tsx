@@ -75,6 +75,22 @@ function clientToGridCell(
   };
 }
 
+/** True on a narrow screen held upright, where the builder board gets small. */
+function usePhonePortrait(): boolean {
+  const query = "(orientation: portrait) and (max-width: 600px)";
+  const [match, setMatch] = useState(
+    () => typeof window !== "undefined" && window.matchMedia?.(query).matches === true,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia?.(query);
+    if (!mq) return;
+    const onChange = () => setMatch(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return match;
+}
+
 export function Room() {
   const { code } = useParams();
   const roomCodeParam = (code ?? "DEMO").toUpperCase();
@@ -92,6 +108,10 @@ export function Room() {
   const [chatDrawerOpen, setChatDrawerOpen] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth >= 900 && window.innerHeight >= 560 : true,
   );
+  const isPhonePortrait = usePhonePortrait();
+  const [rotateTipDismissed, setRotateTipDismissed] = useState(false);
+  const [liveMessage, setLiveMessage] = useState("");
+  const placeFromKeyboardRef = useRef<() => void>(() => {});
   const [invalidFlash, setInvalidFlash] = useState<string | null>(null);
   const [joinName, setJoinName] = useState(() => getSavedPlayerName());
   const [joinClassCode, setJoinClassCode] = useState("");
@@ -170,8 +190,20 @@ export function Room() {
     }
   }, [phase]);
 
+  // Clear the selection only once the selected item has been seen and then disappears
+  // (removed). A just-placed item is selected before the server echoes it back, so an
+  // id that has not arrived yet must not be cleared.
+  const seenSelectedRef = useRef<string | null>(null);
   useEffect(() => {
-    if (selectedPlacedId && !buildPlacements.some((p) => p.id === selectedPlacedId)) {
+    if (!selectedPlacedId) {
+      seenSelectedRef.current = null;
+      return;
+    }
+    const present = buildPlacements.some((p) => p.id === selectedPlacedId);
+    if (present) {
+      seenSelectedRef.current = selectedPlacedId;
+    } else if (seenSelectedRef.current === selectedPlacedId) {
+      seenSelectedRef.current = null;
       setSelectedPlacedId(null);
     }
   }, [buildPlacements, selectedPlacedId]);
@@ -252,7 +284,10 @@ export function Room() {
       ) {
         return;
       }
-      if (e.key === "r" || e.key === "R") {
+      if (e.key === "p" || e.key === "P") {
+        e.preventDefault();
+        placeFromKeyboardRef.current();
+      } else if (e.key === "r" || e.key === "R") {
         e.preventDefault();
         handleRotateSelected();
       } else if (e.key === "Delete" || e.key === "Backspace") {
@@ -415,6 +450,47 @@ export function Room() {
       return;
     }
     setSelectedPlacedId(null);
+  };
+
+  // Keyboard placement (P): drop the selected tray item on the free spot nearest the centre,
+  // then Arrows / R / Del take over. Lets the builder play without a mouse or touch.
+  placeFromKeyboardRef.current = () => {
+    if (!scene || role !== "builder" || phase !== "playing") return;
+    if (!selectedTrayEntry || selectedTrayEntry.remaining <= 0) return;
+    const fp = getPlacementFootprint(selectedTrayEntry.kind, pendingRotation);
+    const id = nextInstanceId(selectedTrayEntry.kind, selectedTrayEntry.color, buildPlacements);
+    const cx = Math.floor((scene.grid.cols - fp.w) / 2);
+    const cy = Math.floor((scene.grid.rows - fp.h) / 2);
+    const cells: { x: number; y: number; d: number }[] = [];
+    for (let y = 0; y <= scene.grid.rows - fp.h; y += 1) {
+      for (let x = 0; x <= scene.grid.cols - fp.w; x += 1) {
+        cells.push({ x, y, d: Math.abs(x - cx) + Math.abs(y - cy) });
+      }
+    }
+    cells.sort((a, b) => a.d - b.d);
+    for (const cell of cells) {
+      const candidate: Placement = {
+        id,
+        kind: selectedTrayEntry.kind,
+        color: selectedTrayEntry.color,
+        rotation: pendingRotation,
+        x: cell.x,
+        y: cell.y,
+      };
+      if (validateClientPlacement(candidate, scene.grid, scene.fixtures, buildPlacements).valid) {
+        if (tryCommitPlacement("place", candidate)) {
+          setSelectedPlacedId(id);
+          if (selectedTrayEntry.remaining <= 1) setSelectedTrayKey(null);
+          setLiveMessage(
+            UI_STRINGS.builder.placedAnnouncement(
+              getItemLabel(selectedTrayEntry.kind, selectedTrayEntry.color),
+            ),
+          );
+        }
+        return;
+      }
+    }
+    flashInvalid(UI_STRINGS.builder.invalidSpot);
   };
 
   const handleBoardPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
@@ -903,6 +979,20 @@ export function Room() {
                   </button>
                 </div>
               </div>
+
+              <p className="sr-only" aria-live="polite" data-testid="builder-live">
+                {liveMessage || invalidFlash || ""}
+              </p>
+              {isPhonePortrait && !rotateTipDismissed ? (
+                <button
+                  type="button"
+                  data-testid="rotate-tip"
+                  onClick={() => setRotateTipDismissed(true)}
+                  className="w-full mb-1 px-3 py-1.5 rounded-xl bg-sunny-soft border-2 border-line text-xs font-bold text-ink text-left shrink-0"
+                >
+                  {UI_STRINGS.builder.rotatePhoneTip} <span className="text-ink-muted">✕</span>
+                </button>
+              ) : null}
 
               {/* Responsive SVG Board */}
               <div className="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">

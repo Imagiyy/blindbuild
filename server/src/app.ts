@@ -13,6 +13,7 @@ import {
 import express, { type Express } from "express";
 import { Server } from "socket.io";
 import type { z } from "zod";
+import { createAdminRouter } from "./api/admin.js";
 import { createRoundsRouter } from "./api/rounds.js";
 import { createTeacherRouter } from "./api/teacher.js";
 import { createRepository, openDatabase, type Repository } from "./db/sqlite.js";
@@ -106,6 +107,7 @@ export function createBlindBuildServer(options: BlindBuildServerOptions = {}): B
 
   app.use("/api/rounds", createRoundsRouter(repo));
   app.use("/api/teacher", createTeacherRouter(repo));
+  app.use("/api/admin", createAdminRouter(repo));
 
   if (fs.existsSync(clientDist)) {
     app.use(express.static(clientDist));

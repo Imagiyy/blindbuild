@@ -9,6 +9,7 @@ const TeacherClass = lazy(() =>
   import("./pages/TeacherClass.js").then((m) => ({ default: m.TeacherClass })),
 );
 const Replay = lazy(() => import("./pages/Replay.js").then((m) => ({ default: m.Replay })));
+const Privacy = lazy(() => import("./pages/Privacy.js").then((m) => ({ default: m.Privacy })));
 const ArtGallery = lazy(() =>
   import("./pages/ArtGallery.js").then((m) => ({ default: m.ArtGallery })),
 );
@@ -31,6 +32,7 @@ export function App() {
           <Route path="/teacher" element={<Teacher />} />
           <Route path="/teacher/:classId" element={<TeacherClass />} />
           <Route path="/replay/:roundId" element={<Replay />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="/dev/art" element={<ArtGallery />} />
         </Routes>
       </Suspense>

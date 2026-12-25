@@ -32,10 +32,10 @@ export function GameHeader({
         compact ? "py-1.5" : "py-2.5"
       } bg-surface/90 backdrop-blur border-b-[3px] border-line`}
     >
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0 overflow-hidden">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 min-h-[44px] pr-2 font-display font-bold text-lg sm:text-xl text-ink hover:opacity-85 shrink-0"
+          className="inline-flex items-center gap-2 min-h-[44px] sm:pr-2 font-display font-bold text-lg sm:text-xl text-ink hover:opacity-85 shrink-0"
         >
           <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-describer text-white border-[2.5px] border-line shadow-chunky-pressed text-sm font-black">
             B
@@ -44,14 +44,16 @@ export function GameHeader({
         </Link>
 
         {roomCode ? (
-          <span className="px-2.5 py-1 rounded-xl bg-sunny-soft border-2 border-line font-display font-bold text-sm tracking-widest text-ink">
+          <span
+            className={`${role ? "hidden min-[480px]:inline" : ""} px-2.5 py-1 rounded-xl bg-sunny-soft border-2 border-line font-display font-bold text-sm tracking-widest text-ink`}
+          >
             {roomCode}
           </span>
         ) : null}
 
         {role ? (
           <span
-            className={`px-2.5 py-1 rounded-xl border-2 border-line font-display font-bold text-xs sm:text-sm ${
+            className={`shrink-0 px-2 sm:px-2.5 py-1 rounded-xl border-2 border-line font-display font-bold text-xs sm:text-sm ${
               role === "describer" ? "bg-describer text-white" : "bg-builder text-white"
             }`}
           >
@@ -78,7 +80,7 @@ export function GameHeader({
         ) : null}
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         {rightSlot}
         <button
           type="button"
@@ -96,7 +98,11 @@ export function GameHeader({
               viHints ? "bg-success" : "bg-slate-300"
             }`}
           />
-          {UI_STRINGS.viToggleLabel}
+          <span className="hidden sm:inline">{UI_STRINGS.viToggleLabel}</span>
+          <span className="sm:hidden" aria-hidden="true">
+            VI
+          </span>
+          <span className="sr-only sm:hidden">{UI_STRINGS.viToggleLabel}</span>
         </button>
       </div>
     </header>

@@ -296,6 +296,13 @@ export function Teacher() {
             </p>
           </div>
         </section>
+        <p className="text-sm text-ink-muted">
+          What is stored and what is not:{" "}
+          <Link to="/privacy" className="font-bold text-grape hover:underline">
+            privacy in plain words
+          </Link>
+          .
+        </p>
       </main>
     </div>
   );

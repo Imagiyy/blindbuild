@@ -1,5 +1,5 @@
 import type { Debrief, Evidence, Placement, RoomSceneView, ScoreResult } from "@bb/shared";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckIcon, SparkleIcon, SwapIcon } from "../game/Icons.js";
 import { RoomCanvas } from "../game/RoomCanvas.js";
@@ -19,7 +19,21 @@ export interface DebriefViewProps {
   roundId?: string;
 }
 
+/** Local models can take 10-30 s; change the message so the wait feels intentional. */
+function useLoadingMessage(): string {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    const started = Date.now();
+    const id = setInterval(() => setElapsed(Date.now() - started), 1000);
+    return () => clearInterval(id);
+  }, []);
+  if (elapsed >= 15_000) return UI_STRINGS.slots.debriefLoadingSlower;
+  if (elapsed >= 5_000) return UI_STRINGS.slots.debriefLoadingSlow;
+  return UI_STRINGS.slots.debriefLoading;
+}
+
 function DebriefSkeleton() {
+  const message = useLoadingMessage();
   return (
     <section
       data-slot="debrief"
@@ -30,7 +44,7 @@ function DebriefSkeleton() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex items-center gap-2 font-display font-bold text-lg text-grape">
           <SparkleIcon className="w-5 h-5 animate-pulse" />
-          <span>{UI_STRINGS.slots.debriefLoading}</span>
+          <span data-testid="debrief-loading">{message}</span>
         </div>
         <div className="h-6 w-28 rounded-full bg-slate-200 animate-pulse" />
       </div>

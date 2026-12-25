@@ -112,3 +112,9 @@ Append-only coordination log across lanes.
 
 - **Done:** `LLM_PROVIDER=ollama` (`server/src/debrief/ollamaClient.ts`), `LLM_TIMEOUT_MS`, `OLLAMA_URL`, startup log "Debrief mode: …"; `render.yaml` on the free plan (disk block commented out); README + `.env.example` + DECISIONS updated.
 - **Verified:** check (62 shared + 61 server, 6 new Ollama tests with a stubbed fetch), format, build, e2e 6/6. Also fixed: the game controller's outer 8 s debrief race would have cut local models off; it now follows the provider budget + 2 s. **Not yet run against a real Ollama model** (not installed on the dev machine): run `LLM_PROVIDER=ollama npm run -w server debrief:try` after `ollama pull qwen2.5:3b`.
+
+### 2026-12-25 — Submission polish batch (orchestrator)
+
+- **Done:** debrief wait messages that change at 5 s / 15 s (for slow local models); operator playtest export `GET /api/admin/playtest-report` (`ADMIN_TOKEN`, Bearer, JSON or `?format=text`, `?since=`); `/privacy` page linked from Home and Teacher; phone-portrait fixes (header no longer overlaps: room code hidden under 480 px during play, compact VI toggle; dismissible "turn your phone sideways" tip); keyboard placement (`P` drops the selected tray item near the centre, then Arrows/R/Del) with a screen-reader live region; `docs/FREE_HOSTING.md` (Render free, UptimeRobot keep-awake, playtest download, free TURN).
+- **Bug fixed:** a just-placed item was deselected immediately because the server echo had not arrived yet (selection now clears only after the item was seen and then removed).
+- **Verified:** check (62 shared + 64 server), format, build, e2e **8/8** (new `keyboard.spec.ts`, `phone-portrait.spec.ts`); privacy page and portrait builder checked by screenshot.

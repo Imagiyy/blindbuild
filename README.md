@@ -67,20 +67,21 @@ npm start
 
 All variables are listed in [`.env.example`](.env.example).
 
-| Variable                                         | Default                     | Purpose                                                                             |
-| ------------------------------------------------ | --------------------------- | ----------------------------------------------------------------------------------- |
-| `PORT`                                           | `3000`                      | HTTP and Socket.IO port for Express                                                 |
-| `LLM_PROVIDER`                                   | `anthropic`                 | `ollama` uses a free local model instead of the Anthropic API                       |
-| `ANTHROPIC_API_KEY`                              | _(empty)_                   | API key for optional LLM debrief wording; falls back to templates when unset        |
-| `LLM_MODEL`                                      | provider default            | `claude-haiku-5-5` (Anthropic) or `qwen2.5:3b` (Ollama)                             |
-| `OLLAMA_URL`                                     | `http://localhost:11434`    | Where the local Ollama server listens                                               |
-| `LLM_TIMEOUT_MS`                                 | `8000` / `45000`            | Time before the debrief falls back to the template (Anthropic / Ollama)             |
-| `LLM_ENABLED`                                    | `true`                      | Set to `false` to force deterministic template debriefs                             |
-| `TEACHER_SECRET_SALT`                            | `change-me`                 | Salt used to SHA-256 hash teacher dashboard keys in SQLite                          |
-| `PUBLIC_URL`                                     | `http://localhost:3000`     | Allowed CORS origin and canonical service URL                                       |
-| `DB_PATH`                                        | `server/data/blindbuild.db` | Optional override for the SQLite file path (used by e2e tests and persistent disks) |
-| `STUN_URLS`                                      | Google public STUN          | Comma-separated STUN URLs for the voice call                                        |
-| `TURN_URL` / `TURN_USERNAME` / `TURN_CREDENTIAL` | _(empty)_                   | Optional TURN relay for strict NATs (campus Wi-Fi, mobile data)                     |
+| Variable                                         | Default                     | Purpose                                                                              |
+| ------------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------ |
+| `PORT`                                           | `3000`                      | HTTP and Socket.IO port for Express                                                  |
+| `LLM_PROVIDER`                                   | `anthropic`                 | `ollama` uses a free local model instead of the Anthropic API                        |
+| `ANTHROPIC_API_KEY`                              | _(empty)_                   | API key for optional LLM debrief wording; falls back to templates when unset         |
+| `LLM_MODEL`                                      | provider default            | `claude-haiku-5-5` (Anthropic) or `qwen2.5:3b` (Ollama)                              |
+| `OLLAMA_URL`                                     | `http://localhost:11434`    | Where the local Ollama server listens                                                |
+| `LLM_TIMEOUT_MS`                                 | `8000` / `45000`            | Time before the debrief falls back to the template (Anthropic / Ollama)              |
+| `LLM_ENABLED`                                    | `true`                      | Set to `false` to force deterministic template debriefs                              |
+| `TEACHER_SECRET_SALT`                            | `change-me`                 | Salt used to SHA-256 hash teacher dashboard keys in SQLite                           |
+| `ADMIN_TOKEN`                                    | _(empty)_                   | Enables the operator playtest export at `/api/admin/playtest-report`; off when empty |
+| `PUBLIC_URL`                                     | `http://localhost:3000`     | Allowed CORS origin and canonical service URL                                        |
+| `DB_PATH`                                        | `server/data/blindbuild.db` | Optional override for the SQLite file path (used by e2e tests and persistent disks)  |
+| `STUN_URLS`                                      | Google public STUN          | Comma-separated STUN URLs for the voice call                                         |
+| `TURN_URL` / `TURN_USERNAME` / `TURN_CREDENTIAL` | _(empty)_                   | Optional TURN relay for strict NATs (campus Wi-Fi, mobile data)                      |
 
 Never commit `.env` files or API keys.
 
@@ -175,6 +176,8 @@ Playwright uses your system Google Chrome/Chromium when present (`PLAYWRIGHT_USE
 ## Deployment
 
 ### Render (`render.yaml`)
+
+Full free-hosting guide (keep-awake pinger, playtest download, free TURN): [`docs/FREE_HOSTING.md`](docs/FREE_HOSTING.md).
 
 1. Push this repo to GitHub and create a new **Blueprint** on Render pointing at [`render.yaml`](render.yaml).
 2. Set the `sync: false` environment variables in the Render dashboard:

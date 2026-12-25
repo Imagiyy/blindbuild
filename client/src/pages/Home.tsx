@@ -308,6 +308,12 @@ export function Home() {
             >
               {UI_STRINGS.home.forTeachers} →
             </Link>
+            <Link
+              to="/privacy"
+              className="font-bold text-ink-muted hover:text-ink hover:underline min-h-[44px] inline-flex items-center"
+            >
+              Privacy
+            </Link>
             {import.meta.env.DEV ? (
               <Link
                 to="/dev/art"
