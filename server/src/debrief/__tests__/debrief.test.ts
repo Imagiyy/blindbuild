@@ -37,6 +37,9 @@ import {
   sanitizeLevelJargon,
   templateDebrief,
   validateAndNormalizeDebrief,
+  createOllamaClient,
+  describeDebriefMode,
+  resolveDebriefTimeoutMs,
   type AnthropicMessagesClient,
 } from "../index.js";
 
@@ -619,5 +622,147 @@ describe("golden fixtures", () => {
         expect(item.whatHappened).not.toMatch(/away, away from/i);
       }
     }
+  });
+});
+
+describe("Ollama (local, free) provider", () => {
+  const saved = { ...process.env };
+
+  beforeEach(() => {
+    delete process.env.LLM_ENABLED;
+    delete process.env.ANTHROPIC_API_KEY;
+    delete process.env.LLM_MODEL;
+    delete process.env.LLM_TIMEOUT_MS;
+    process.env.LLM_PROVIDER = "ollama";
+    process.env.OLLAMA_URL = "http://ollama.test:11434/";
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    for (const key of [
+      "LLM_ENABLED",
+      "ANTHROPIC_API_KEY",
+      "LLM_MODEL",
+      "LLM_TIMEOUT_MS",
+      "LLM_PROVIDER",
+      "OLLAMA_URL",
+    ]) {
+      if (saved[key] === undefined) delete process.env[key];
+      else process.env[key] = saved[key];
+    }
+  });
+
+  it("sends a JSON-mode chat request and maps the reply to text content", async () => {
+    const fetchMock = vi.fn(
+      async (_url: string, _init: RequestInit) =>
+        new Response(JSON.stringify({ message: { content: '{"ok":true}' } }), { status: 200 }),
+    );
+    const client = createOllamaClient("http://ollama.test:11434/", fetchMock);
+    const res = await client.messages.create({
+      model: "qwen2.5:3b",
+      max_tokens: 900,
+      system: "SYS",
+      messages: [{ role: "user", content: "USER" }],
+    });
+    expect(res.content).toEqual([{ type: "text", text: '{"ok":true}' }]);
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe("http://ollama.test:11434/api/chat");
+    const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+    expect(body).toMatchObject({ model: "qwen2.5:3b", stream: false, format: "json" });
+    expect(body.messages).toEqual([
+      { role: "system", content: "SYS" },
+      { role: "user", content: "USER" },
+    ]);
+  });
+
+  it("produces an llm-sourced debrief with no API key when LLM_PROVIDER=ollama", async () => {
+    const err = makeError("wrong_side");
+    const reply = {
+      headline: "So close!",
+      praise: ["Good clear start."],
+      items: [
+        {
+          errorId: err.id,
+          said: "beside the bed",
+          whatHappened: "The lamp went on the other side.",
+          tryInstead: "to the left of the bed",
+          why: "Beside does not say which side.",
+        },
+      ],
+      overallTip: "Say left or right every time.",
+    };
+    const fetchMock = vi.fn(
+      async (_url: string, _init: RequestInit) =>
+        new Response(JSON.stringify({ message: { content: JSON.stringify(reply) } }), {
+          status: 200,
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await generateDebrief(
+      makeInput(
+        [err],
+        [
+          {
+            errorId: err.id,
+            quotes: [
+              {
+                utteranceId: "u1",
+                text: "Put the red lamp beside the bed.",
+                t: 3000,
+                role: "describer",
+              },
+            ],
+            phrasesFound: ["beside"],
+          },
+        ],
+      ),
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(result.source).toBe("llm");
+    const body = JSON.parse(String(fetchMock.mock.calls[0]![1].body)) as { model: string };
+    expect(body.model).toBe("qwen2.5:3b");
+  });
+
+  it("falls back to the template when Ollama is not running", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("fetch failed");
+      }),
+    );
+    const result = await generateDebrief(makeInput([makeError("wrong_side")]));
+    expect(result.source).toBe("template");
+  });
+
+  it("falls back to the template when the local model is slower than LLM_TIMEOUT_MS", async () => {
+    process.env.LLM_TIMEOUT_MS = "50";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init.signal?.addEventListener("abort", () => {
+              reject(new DOMException("aborted", "AbortError"));
+            });
+          }),
+      ),
+    );
+    const result = await generateDebrief(makeInput([makeError("wrong_side")]));
+    expect(result.source).toBe("template");
+  });
+
+  it("gives local models a longer time budget than the API, overridable by LLM_TIMEOUT_MS", () => {
+    expect(resolveDebriefTimeoutMs()).toBe(45_000);
+    expect(resolveDebriefTimeoutMs("anthropic")).toBe(8000);
+    process.env.LLM_TIMEOUT_MS = "20000";
+    expect(resolveDebriefTimeoutMs()).toBe(20_000);
+  });
+
+  it("describes the active mode for startup logs", () => {
+    process.env.LLM_MODEL = "llama3.2:3b";
+    expect(describeDebriefMode()).toBe("ollama (llama3.2:3b at http://ollama.test:11434/)");
+    process.env.LLM_PROVIDER = "anthropic";
+    expect(describeDebriefMode()).toMatch(/template fallback/);
   });
 });

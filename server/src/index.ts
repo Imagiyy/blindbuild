@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { createBlindBuildServer } from "./app.js";
 import { ensureDemoSeeded } from "./db/seedDemo.js";
+import { describeDebriefMode } from "./debrief/index.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
 const server = createBlindBuildServer();
@@ -19,6 +20,7 @@ if (process.env.SEED_DEMO_ON_BOOT !== "false") {
 
 await server.listen(PORT);
 console.info(`[server] Blind Build listening on http://localhost:${PORT}`);
+console.info(`[server] Debrief mode: ${describeDebriefMode()}`);
 
 const shutdown = async () => {
   await server.close();

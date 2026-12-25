@@ -70,8 +70,11 @@ All variables are listed in [`.env.example`](.env.example).
 | Variable                                         | Default                     | Purpose                                                                             |
 | ------------------------------------------------ | --------------------------- | ----------------------------------------------------------------------------------- |
 | `PORT`                                           | `3000`                      | HTTP and Socket.IO port for Express                                                 |
+| `LLM_PROVIDER`                                   | `anthropic`                 | `ollama` uses a free local model instead of the Anthropic API                       |
 | `ANTHROPIC_API_KEY`                              | _(empty)_                   | API key for optional LLM debrief wording; falls back to templates when unset        |
-| `LLM_MODEL`                                      | `claude-haiku-5-5`          | Anthropic model identifier used by debrief generation                               |
+| `LLM_MODEL`                                      | provider default            | `claude-haiku-5-5` (Anthropic) or `qwen2.5:3b` (Ollama)                             |
+| `OLLAMA_URL`                                     | `http://localhost:11434`    | Where the local Ollama server listens                                               |
+| `LLM_TIMEOUT_MS`                                 | `8000` / `45000`            | Time before the debrief falls back to the template (Anthropic / Ollama)             |
 | `LLM_ENABLED`                                    | `true`                      | Set to `false` to force deterministic template debriefs                             |
 | `TEACHER_SECRET_SALT`                            | `change-me`                 | Salt used to SHA-256 hash teacher dashboard keys in SQLite                          |
 | `PUBLIC_URL`                                     | `http://localhost:3000`     | Allowed CORS origin and canonical service URL                                       |
@@ -80,6 +83,21 @@ All variables are listed in [`.env.example`](.env.example).
 | `TURN_URL` / `TURN_USERNAME` / `TURN_CREDENTIAL` | _(empty)_                   | Optional TURN relay for strict NATs (campus Wi-Fi, mobile data)                     |
 
 Never commit `.env` files or API keys.
+
+### Free local AI debriefs (Ollama)
+
+No API key or credits needed. The model runs on your own machine, so this works for local play, LAN playtests and recording the demo; a free hosted server is too small to run it (the deployed site uses the template debrief).
+
+```bash
+# 1. Install Ollama from https://ollama.com, then:
+ollama pull qwen2.5:3b          # ~2 GB; llama3.2:3b also works
+# 2. Start Blind Build with the local provider
+LLM_PROVIDER=ollama npm run dev
+# 3. Check it: the server log prints "Debrief mode: ollama (...)"
+LLM_PROVIDER=ollama npm run -w server debrief:try
+```
+
+On a CPU-only laptop a debrief takes roughly 10–30 s (the reveal shows immediately; the debrief follows). If the model is slower than `LLM_TIMEOUT_MS`, is not running, or returns bad JSON twice, the built-in template is used, so the game never gets stuck.
 
 ## Architecture
 
@@ -161,9 +179,9 @@ Playwright uses your system Google Chrome/Chromium when present (`PLAYWRIGHT_USE
 1. Push this repo to GitHub and create a new **Blueprint** on Render pointing at [`render.yaml`](render.yaml).
 2. Set the `sync: false` environment variables in the Render dashboard:
    - `PUBLIC_URL` → `https://<your-service>.onrender.com`
-   - `ANTHROPIC_API_KEY` → your Anthropic key (optional; leave empty or set `LLM_ENABLED=false` for template debriefs)
-3. Render generates `TEACHER_SECRET_SALT` automatically and mounts a 1 GB persistent disk at `/opt/render/project/src/server/data` for SQLite.
-   - **Note:** Persistent disks require Render's `starter` (paid) plan. For a free-tier smoke test, remove the `disk:` block; gameplay works normally, but SQLite data resets on restart/redeploy.
+   - `ANTHROPIC_API_KEY` → optional; leave it empty for free template debriefs
+3. The blueprint uses Render's **free** plan. Render generates `TEACHER_SECRET_SALT` automatically. The demo class is re-seeded on every boot, so the teacher dashboard always has data.
+   - **Free-plan limits:** the service sleeps after 15 minutes without traffic (the first visit then takes about a minute to wake it, so open the URL before a demo), and the SQLite file resets on every restart/redeploy. Live games are unaffected; real class history and playtest surveys are not kept. Run `playtest:report` before redeploying, or switch to `plan: starter` and uncomment the `disk:` block to keep data.
 4. Wait for `/api/health` to return `{ "ok": true }`. HTTPS is mandatory in production so browser microphone permissions work.
 
 ### Docker

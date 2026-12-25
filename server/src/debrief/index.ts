@@ -1,7 +1,12 @@
 export {
   DEFAULT_DEBRIEF_TIMEOUT_MS,
   DEFAULT_LLM_MODEL,
+  DEFAULT_LOCAL_DEBRIEF_TIMEOUT_MS,
+  describeDebriefMode,
   generateDebrief,
+  resolveDebriefTimeoutMs,
+  resolveLlmProvider,
+  type LlmProvider,
   type AnthropicMessagesClient,
   type GenerateDebriefOptions,
   type MessagesResponseLike,
@@ -20,3 +25,4 @@ export {
   sanitizeLevelJargon,
   validateAndNormalizeDebrief,
 } from "./validate.js";
+export { DEFAULT_OLLAMA_MODEL, DEFAULT_OLLAMA_URL, createOllamaClient } from "./ollamaClient.js";

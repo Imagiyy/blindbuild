@@ -17,7 +17,7 @@ import { createRoundsRouter } from "./api/rounds.js";
 import { createTeacherRouter } from "./api/teacher.js";
 import { createRepository, openDatabase, type Repository } from "./db/sqlite.js";
 import { DEFAULT_DB_PATH } from "./db/index.js";
-import { generateDebrief } from "./debrief/index.js";
+import { generateDebrief, resolveDebriefTimeoutMs } from "./debrief/index.js";
 import { type DebriefProvider } from "./game/debriefAdapter.js";
 import { GameController } from "./game/gameController.js";
 
@@ -133,7 +133,11 @@ export function createBlindBuildServer(options: BlindBuildServerOptions = {}): B
     countdownTickMs: options.countdownTickMs,
     gameTickMs: options.gameTickMs,
     pauseTimeoutMs: options.pauseTimeoutMs,
-    debriefTimeoutMs: options.debriefTimeoutMs,
+    // The default provider enforces its own budget (8 s API, 45 s local model); the
+    // controller's outer guard must not cut it short, so it waits that long plus a grace period.
+    debriefTimeoutMs:
+      options.debriefTimeoutMs ??
+      (options.debriefProvider ? undefined : resolveDebriefTimeoutMs() + 2000),
     debriefProvider: options.debriefProvider ?? generateDebrief,
     idleRoomTtlMs: options.idleRoomTtlMs,
     idleGcIntervalMs: options.idleGcIntervalMs,

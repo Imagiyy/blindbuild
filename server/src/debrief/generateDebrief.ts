@@ -1,12 +1,17 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Debrief } from "@bb/shared";
 import type { DebriefInput } from "../game/debriefAdapter.js";
+import { createOllamaClient, DEFAULT_OLLAMA_MODEL, DEFAULT_OLLAMA_URL } from "./ollamaClient.js";
 import { buildSystemPrompt, buildUserPayload } from "./prompt.js";
 import { templateDebrief } from "./template.js";
 import { extractJsonObject, validateAndNormalizeDebrief } from "./validate.js";
 
 export const DEFAULT_LLM_MODEL = "claude-haiku-5-5";
 export const DEFAULT_DEBRIEF_TIMEOUT_MS = 8000;
+/** Local CPU models are slower than a hosted API; give them longer before falling back. */
+export const DEFAULT_LOCAL_DEBRIEF_TIMEOUT_MS = 45_000;
+
+export type LlmProvider = "anthropic" | "ollama";
 const MAX_ATTEMPTS = 2;
 const MAX_TOKENS = 900;
 
@@ -39,6 +44,39 @@ export interface GenerateDebriefOptions {
   apiKey?: string;
   timeoutMs?: number;
   client?: AnthropicMessagesClient;
+  provider?: LlmProvider;
+}
+
+/** `LLM_PROVIDER=ollama` selects a local model; anything else means Anthropic. */
+export function resolveLlmProvider(explicit?: LlmProvider): LlmProvider {
+  if (explicit) return explicit;
+  return process.env.LLM_PROVIDER?.trim().toLowerCase() === "ollama" ? "ollama" : "anthropic";
+}
+
+function parseTimeoutEnv(): number | undefined {
+  const n = Number(process.env.LLM_TIMEOUT_MS);
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+}
+
+/** The debrief's own time budget for the active provider (env override first). */
+export function resolveDebriefTimeoutMs(provider?: LlmProvider): number {
+  return (
+    parseTimeoutEnv() ??
+    (resolveLlmProvider(provider) === "ollama"
+      ? DEFAULT_LOCAL_DEBRIEF_TIMEOUT_MS
+      : DEFAULT_DEBRIEF_TIMEOUT_MS)
+  );
+}
+
+/** Human-readable mode line for logs and `debrief:try`. */
+export function describeDebriefMode(): string {
+  if (!isLlmEnabled()) return "template fallback (LLM_ENABLED=false)";
+  if (resolveLlmProvider() === "ollama") {
+    const model = process.env.LLM_MODEL?.trim() || DEFAULT_OLLAMA_MODEL;
+    return `ollama (${model} at ${process.env.OLLAMA_URL?.trim() || DEFAULT_OLLAMA_URL})`;
+  }
+  if (!process.env.ANTHROPIC_API_KEY?.trim()) return "template fallback (no ANTHROPIC_API_KEY)";
+  return `anthropic (${process.env.LLM_MODEL?.trim() || DEFAULT_LLM_MODEL})`;
 }
 
 function isLlmEnabled(explicit?: boolean): boolean {
@@ -94,9 +132,10 @@ async function callWithTimeout(
 }
 
 /**
- * Generates a validated coaching Debrief using Anthropic Claude, with:
- * - LLM_ENABLED gate + API key check
- * - 8s overall AbortController timeout
+ * Generates a validated coaching Debrief using Anthropic Claude or a local
+ * Ollama model (`LLM_PROVIDER=ollama`), with:
+ * - LLM_ENABLED gate + API key check (Anthropic only)
+ * - overall AbortController timeout (8s Anthropic, 45s Ollama, `LLM_TIMEOUT_MS` overrides)
  * - 1 retry on invalid JSON or schema validation failure
  * - deterministic templateDebrief fallback on any error/timeout
  *
@@ -110,16 +149,24 @@ export async function generateDebrief(
     return templateDebrief(input);
   }
 
-  const apiKey = options.apiKey ?? process.env.ANTHROPIC_API_KEY?.trim();
-  const client: AnthropicMessagesClient | null =
-    options.client ?? (apiKey ? new Anthropic({ apiKey }) : null);
+  const provider = resolveLlmProvider(options.provider);
+  let client: AnthropicMessagesClient | null = options.client ?? null;
+  if (!client) {
+    if (provider === "ollama") {
+      client = createOllamaClient(process.env.OLLAMA_URL?.trim() || DEFAULT_OLLAMA_URL);
+    } else {
+      const apiKey = options.apiKey ?? process.env.ANTHROPIC_API_KEY?.trim();
+      client = apiKey ? new Anthropic({ apiKey }) : null;
+    }
+  }
 
   if (!client) {
     return templateDebrief(input);
   }
 
-  const model = options.model?.trim() || process.env.LLM_MODEL?.trim() || DEFAULT_LLM_MODEL;
-  const timeoutMs = options.timeoutMs ?? DEFAULT_DEBRIEF_TIMEOUT_MS;
+  const defaultModel = provider === "ollama" ? DEFAULT_OLLAMA_MODEL : DEFAULT_LLM_MODEL;
+  const model = options.model?.trim() || process.env.LLM_MODEL?.trim() || defaultModel;
+  const timeoutMs = options.timeoutMs ?? resolveDebriefTimeoutMs(provider);
   const deadline = Date.now() + timeoutMs;
   const system = buildSystemPrompt(input.level, input.viHints);
 

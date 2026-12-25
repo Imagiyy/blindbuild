@@ -11,7 +11,7 @@ import {
   scoreBuild,
 } from "@bb/shared";
 import { z } from "zod";
-import { generateDebrief } from "./generateDebrief.js";
+import { describeDebriefMode, generateDebrief } from "./generateDebrief.js";
 
 const FixtureSchema = z.object({
   name: z.string().min(1),
@@ -33,13 +33,7 @@ async function main(): Promise<void> {
     .filter((f) => f.endsWith(".json"))
     .sort();
 
-  const hasKey = Boolean(process.env.ANTHROPIC_API_KEY?.trim());
-  const llmDisabled =
-    process.env.LLM_ENABLED?.trim().toLowerCase() === "false" ||
-    process.env.LLM_ENABLED?.trim() === "0";
-  console.info(
-    `[debrief:try] mode=${hasKey && !llmDisabled ? `llm (${process.env.LLM_MODEL || "claude-haiku-5-5"})` : "template fallback"}`,
-  );
+  console.info(`[debrief:try] mode=${describeDebriefMode()}`);
 
   for (const file of files) {
     const raw = JSON.parse(fs.readFileSync(path.join(fixturesDir, file), "utf8")) as unknown;
