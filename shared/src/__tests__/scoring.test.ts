@@ -41,6 +41,20 @@ describe("scoreBuild core behavior (§9.7)", () => {
     expect(result.relationScore).toBeLessThan(100);
   });
 
+  it("coaches against furniture rather than a fixture when both relations break (tutorial demo round)", () => {
+    // Target: red lamp right of the bed, below the window. Builder put it on the bed's left.
+    const build = cloneTarget(tutorial);
+    const lampRed = build.find((p) => p.id === "lamp_red")!;
+    lampRed.x = 0;
+    lampRed.y = 1;
+
+    const result = scoreBuild(tutorial, build);
+    const lampErr = result.errors.find((e) => e.instanceId === "lamp_red");
+    expect(lampErr?.type).toBe("wrong_side");
+    expect(lampErr?.reference).toBe("bed");
+    expect(lampErr?.expected).toMatch(/^right of the bed/);
+  });
+
   it("flags a lamp mirrored to the other side of the bed as wrong_side referencing bed", () => {
     const build = cloneTarget(bedroom);
     const lampRed = build.find((p) => p.id === "lamp_red")!;

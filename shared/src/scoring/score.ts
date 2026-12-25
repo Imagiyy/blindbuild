@@ -163,6 +163,10 @@ export function scoreBuild(
   const buildById = new Map<string, Placement>(build.map((p) => [p.id, p]));
   const perObject: ScoreResult["perObject"] = [];
   const candidateErrors = new Map<string, BuildError[]>();
+  // Relation errors whose anchor is a fixture (window, door). When the same subject has the same
+  // kind of error against a fixture and against furniture, coach with the furniture: that is what
+  // students describe with ("beside the bed" -> "to the right of the bed", not "...of the window").
+  const fixtureAnchored = new Set<BuildError>();
   const finalErrors: BuildError[] = [];
 
   let positionSum = 0;
@@ -316,6 +320,7 @@ export function scoreBuild(
       continue;
     }
 
+    const before = candidateErrors.get(rel.subjectId)?.length ?? 0;
     const expectedText = describeRelation(rel);
     const actualText = evaluation.actualValue
       ? describeRelation({ ...rel, value: evaluation.actualValue })
@@ -362,11 +367,20 @@ export function scoreBuild(
         severity: 2,
       });
     }
+    if (rel.referenceIsFixture) {
+      for (const err of (candidateErrors.get(rel.subjectId) ?? []).slice(before)) {
+        fixtureAnchored.add(err);
+      }
+    }
   }
 
   // Deduplicate errors per matched target instance using priority table
   for (const [, errs] of candidateErrors.entries()) {
-    errs.sort((a, b) => errorPriorityIndex(a.type) - errorPriorityIndex(b.type));
+    errs.sort((a, b) => {
+      const p = errorPriorityIndex(a.type) - errorPriorityIndex(b.type);
+      if (p !== 0) return p;
+      return Number(fixtureAnchored.has(a)) - Number(fixtureAnchored.has(b));
+    });
     const winner = errs[0];
     if (winner) {
       finalErrors.push(winner);
