@@ -66,6 +66,12 @@ function refPhrase(ctx: RuleContext, fallback = "window"): string {
   return ctx.error.reference ?? fallback;
 }
 
+/** The scorer knows the correct side ("left of the bed"), so coach the exact phrase, not "left or right". */
+function correctSide(ctx: RuleContext): "left" | "right" | null {
+  const m = /^(left|right) of\b/i.exec(ctx.error.expected.trim());
+  return m ? (m[1]!.toLowerCase() as "left" | "right") : null;
+}
+
 /** Lexicon mapping heard spatial phrases to coaching rule tips (BUILD_BRIEF §9.6). */
 export const SPATIAL_LEXICON: readonly LexiconRule[] = [
   {
@@ -73,7 +79,12 @@ export const SPATIAL_LEXICON: readonly LexiconRule[] = [
     label: "ambiguous left/right perspective",
     pattern: /\b(my|your|his|her)\s+(left|right)\b/i,
     errorTypes: ["wrong_side"],
-    suggestion: () => "on the left side of the picture / on the right side of the picture",
+    suggestion: (ctx) => {
+      const side = correctSide(ctx);
+      return side
+        ? `on the ${side} side of the picture`
+        : "on the left side of the picture / on the right side of the picture";
+    },
     why: (phrase) => `"${phrase}" is ambiguous because both players share the picture's viewpoint`,
   },
   {
@@ -81,7 +92,12 @@ export const SPATIAL_LEXICON: readonly LexiconRule[] = [
     label: "vague side phrase",
     pattern: /\b(beside|next to|close to|near|by)\b/i,
     errorTypes: ["wrong_side"],
-    suggestion: (ctx) => `to the left of / to the right of the ${refPhrase(ctx, "bed")}`,
+    suggestion: (ctx) => {
+      const side = correctSide(ctx);
+      return side
+        ? `to the ${side} of the ${refPhrase(ctx, "bed")}`
+        : `to the left of / to the right of the ${refPhrase(ctx, "bed")}`;
+    },
     why: (phrase) => `"${phrase}" doesn't say which side`,
   },
   {

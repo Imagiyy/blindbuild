@@ -1,4 +1,10 @@
-import { getSceneById, type BuildError, type Placement, type Utterance } from "@bb/shared";
+import {
+  COLOR_WORDS,
+  getSceneById,
+  type BuildError,
+  type Placement,
+  type Utterance,
+} from "@bb/shared";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { GameHeader } from "../game/GameHeader.js";
@@ -16,6 +22,14 @@ import {
   StepForwardIcon,
 } from "../teacher/TeacherIcons.js";
 import type { ReplayRoundResponse } from "../teacher/types.js";
+
+/** "lamp_blue_1" -> "blue lamp": readable captions without exposing raw ids. */
+function humanizeInstanceId(id: string): string {
+  const parts = id.split("_").filter((p) => !/^\d+$/.test(p));
+  const colors = parts.filter((p) => (COLOR_WORDS as readonly string[]).includes(p));
+  const rest = parts.filter((p) => !colors.includes(p));
+  return [...colors, ...rest].join(" ");
+}
 
 type ViewMode = "build" | "overlay" | "target";
 
@@ -283,7 +297,7 @@ export function Replay() {
                     <p className="text-xs font-medium text-ink-muted">
                       Round {data.record.roundNo} •{" "}
                       {latestMove
-                        ? `${latestMove.action.toUpperCase()} ${latestMove.instanceId.replaceAll("_", " ")} at ${formatClockMs(latestMove.t)}`
+                        ? `${latestMove.action.toUpperCase()} ${humanizeInstanceId(latestMove.instanceId)} at ${formatClockMs(latestMove.t)}`
                         : "Start of round (empty board)"}
                     </p>
                   </div>
@@ -413,7 +427,7 @@ export function Replay() {
                       {errorMarkers.map((err) => {
                         const pct = Math.max(2, Math.min(98, (err.markerT / durationMs) * 100));
                         const isSelected = selectedErrorId === err.id;
-                        const label = `${ERROR_LABELS[err.type]} (${err.instanceId.replaceAll("_", " ")}) at ${formatClockMs(err.markerT)}`;
+                        const label = `${ERROR_LABELS[err.type]} (${humanizeInstanceId(err.instanceId)}) at ${formatClockMs(err.markerT)}`;
                         return (
                           <button
                             key={err.id}

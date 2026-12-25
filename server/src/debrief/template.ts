@@ -174,7 +174,10 @@ function buildHeadline(input: DebriefInput, topError: BuildError | undefined): s
     return "Almost identical rooms — just a couple of tiny nudges!";
   }
   if (topError?.type === "wrong_side") {
-    return "Mirror-universe room! Same furniture, flipped sides.";
+    const flipped = input.score.errors.filter((e) => e.type === "wrong_side").length;
+    return flipped >= 3
+      ? "Mirror-universe room! Same furniture, flipped sides."
+      : "So close! Something just swapped sides.";
   }
   if (topError?.type === "wrong_color") {
     return "Great floor plan, surprise paint job!";

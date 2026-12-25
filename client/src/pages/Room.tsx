@@ -371,6 +371,13 @@ export function Room() {
   const handleStartBoardDrag = (e: ReactPointerEvent<SVGGElement>, placement: Placement) => {
     if (role !== "builder" || phase !== "playing") return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
+    // A tray item is picked up: tapping existing furniture means "put it here" (e.g. a lamp on the
+    // desk), not "select the desk". Without this, stacking was impossible with tap-to-place.
+    if (selectedTrayEntry && selectedTrayEntry.remaining > 0 && svgRef.current) {
+      const cell = clientToGridCell(svgRef.current, e.clientX, e.clientY);
+      if (cell) handleCellClick(cell.gx, cell.gy);
+      return;
+    }
     setDrag({
       source: "board",
       instanceId: placement.id,
@@ -547,7 +554,6 @@ export function Room() {
   const youPlayer = roomState.players.find((p) => p.id === roomState.you.playerId);
   const partnerPlayer = roomState.players.find((p) => p.id !== roomState.you.playerId);
   const canStartReady = roomState.players.length >= 2 && !roomState.you.isSpectator;
-  const targetCount = scene.target?.length ?? scene.tray.reduce((sum, item) => sum + item.count, 0);
 
   return (
     <div
@@ -1014,7 +1020,7 @@ export function Room() {
                   {UI_STRINGS.builder.doneConfirmTitle}
                 </h2>
                 <p className="text-sm font-medium text-ink-muted">
-                  {UI_STRINGS.builder.doneConfirmBody(buildPlacements.length, targetCount)}
+                  {UI_STRINGS.builder.doneConfirmBody(buildPlacements.length)}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-2 justify-center">
                   <button

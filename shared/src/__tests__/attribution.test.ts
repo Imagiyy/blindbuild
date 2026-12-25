@@ -53,7 +53,7 @@ describe("attribution & spatial lexicon (§9.6, §9.7)", () => {
     expect(lampEv?.quotes[0]?.utteranceId).toBe("u3");
     expect(lampEv?.phrasesFound).toContain("beside");
     expect(lampEv?.ruleTip?.pattern).toBe("beside");
-    expect(lampEv?.ruleTip?.suggestion).toContain("left of / to the right of the bed");
+    expect(lampEv?.ruleTip?.suggestion).toBe("to the left of the bed");
   });
 
   it("ignores interim utterances during attribution", () => {

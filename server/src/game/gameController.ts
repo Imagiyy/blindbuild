@@ -512,6 +512,13 @@ export class GameController {
       });
     }
 
+    // Replay this round's conversation so a reloaded tab doesn't lose every clue said so far.
+    if (result.room.phase !== "lobby") {
+      for (const utterance of result.room.utterances) {
+        socket.emit(SERVER_EVENTS.CHAT_UTTERANCE, utterance);
+      }
+    }
+
     const scene = this.sceneForRoom(result.room);
     if (
       scene &&

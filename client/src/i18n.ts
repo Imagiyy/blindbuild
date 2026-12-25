@@ -183,8 +183,9 @@ export const UI_STRINGS = {
     trayTitle: "Furniture tray",
     doneButton: "Done!",
     doneConfirmTitle: "Finish this round?",
-    doneConfirmBody: (placed: number, total: number) =>
-      `You placed ${placed} of ${total} target items. Ready to reveal both rooms?`,
+    // The builder must never learn how many items the target has (the tray includes distractors).
+    doneConfirmBody: (placed: number) =>
+      `You placed ${placed} ${placed === 1 ? "object" : "objects"}. Ready to reveal both rooms?`,
     doneConfirmYes: "Reveal now!",
     doneConfirmNo: "Keep building",
     selectedLabel: "Selected",

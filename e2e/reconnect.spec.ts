@@ -24,6 +24,18 @@ test("reconnect: mid-round disconnect pauses partner and rejoin restores role + 
     await tapPlaceItem(builderPage, firstStep);
     await expect(describerPage.getByText(/partner has placed 1 object/i)).toBeVisible();
 
+    // Describer sends a typed clue; it must survive the builder's reload.
+    const clue = "Put the bed in the corner please";
+    await describerPage
+      .getByLabel(/type message as describer/i)
+      .first()
+      .fill(clue);
+    await describerPage
+      .getByLabel(/type message as describer/i)
+      .first()
+      .press("Enter");
+    await expect(builderPage.getByText(clue).first()).toBeVisible();
+
     // Confirm session keys exist in localStorage so reload/reopen can auto-rejoin.
     const storedSession = await builderPage.evaluate(() => ({
       roomCode: window.localStorage.getItem("bb_room_code"),
@@ -52,6 +64,19 @@ test("reconnect: mid-round disconnect pauses partner and rejoin restores role + 
     await expect(
       rejoinedBuilderPage.locator(`[data-placement-id^="${firstStep.placementPrefix}"]`),
     ).toBeVisible();
+
+    // Transcript history is replayed to the rejoined socket.
+    await expect(
+      rejoinedBuilderPage.getByText("Put the bed in the corner please").first(),
+    ).toBeVisible({
+      timeout: 10_000,
+    });
+
+    // Done dialog counts the builder's own placements and never mentions the target size.
+    await rejoinedBuilderPage.getByRole("button", { name: /^done!/i }).click();
+    await expect(rejoinedBuilderPage.getByRole("dialog")).toContainText(/you placed 1 object\./i);
+    await expect(rejoinedBuilderPage.getByRole("dialog")).not.toContainText(/target/i);
+    await rejoinedBuilderPage.keyboard.press("Escape");
 
     // Partner's paused banner clears once the builder reconnects.
     await expect(describerPage.getByText(/waiting for partner/i)).toBeHidden({ timeout: 10_000 });

@@ -101,3 +101,9 @@ Append-only coordination log across lanes.
 - **Done:** echo guard for open-mic speech (`client/src/voice/voiceActivity.ts`), fuzzy object matching in attribution (`shared/src/attribution/fuzzy.ts`), `previousTotal` on `game:reveal` + "+N vs last round" badge, 2-question survey after round 3 (`survey:submit`, `survey_responses` table, `npm run -w server playtest:report`), demo class auto-seeded on boot when missing (`SEED_DEMO_ON_BOOT=false` disables; seed moved to `server/src/db/seedDemo.ts`), room-code brute-force guard (15 failed joins / 5 min / IP).
 - **Verified:** `npm run check` (62 shared + 55 server), format, build, `npm run e2e` 6/6 (new: phone-landscape layout, 3-round badge + survey).
 - **Use after playtests:** `DB_PATH=<absolute path> npm run -w server playtest:report -- --since=2026-12-25` (demo data excluded).
+
+### 2026-12-25 — Live-Chrome re-audit fixes (orchestrator)
+
+- **Found by playing a full round in real Chrome (two tabs):** tapping a desk with the lamp selected picked up the desk instead of stacking; the transcript vanished after a reload/rejoin; the Done dialog said "N of 9 target items" (leaked the target size and miscounted); the debrief's "try instead" for side errors was vague; the "Mirror-universe" headline fired on a single swap; replay captions showed raw ids ("lamp blue 1"); `render.yaml` build skipped devDependencies under `NODE_ENV=production`.
+- **Fixed:** tap-on-placed-item stacks when a tray item is selected (`Room.tsx`); `handleRoomRejoin` replays the round's utterances to the rejoining socket (client dedupes by id); dialog now "You placed N objects."; side tips name the anchor ("to the left of the bed"); headline needs ≥3 wrong-side errors; replay captions read "blue lamp"; build is `npm ci --include=dev && npm run build`.
+- **Verified:** check (62 shared + 55 server), format, build, e2e 6/6 (`reconnect.spec.ts` now also asserts transcript restore and the new dialog text).
