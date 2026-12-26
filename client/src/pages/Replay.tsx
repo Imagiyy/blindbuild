@@ -6,7 +6,8 @@ import {
   type Utterance,
 } from "@bb/shared";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+import { teacherKeyHash, useTeacherKey } from "../teacher/key.js";
 import { GameHeader } from "../game/GameHeader.js";
 import { ChatIcon, SparkleIcon, StarIcon } from "../game/Icons.js";
 import { RoomCanvas } from "../game/RoomCanvas.js";
@@ -51,8 +52,7 @@ function reconstructBuildAtTime(
 
 export function Replay() {
   const { roundId } = useParams();
-  const [searchParams] = useSearchParams();
-  const teacherKey = searchParams.get("key") ?? searchParams.get("teacherKey") ?? null;
+  const teacherKey = useTeacherKey();
 
   const [viHints, setViHints] = useState(() => loadViHintsPref());
   const [data, setData] = useState<ReplayRoundResponse | null>(null);
@@ -226,7 +226,7 @@ export function Replay() {
 
   const backHref =
     data?.classId && teacherKey
-      ? `/teacher/${encodeURIComponent(data.classId)}?key=${encodeURIComponent(teacherKey)}`
+      ? `/teacher/${encodeURIComponent(data.classId)}${teacherKeyHash(teacherKey)}`
       : "/";
   const backLabel = data?.classId && teacherKey ? "Back to class dashboard" : "Back home";
 

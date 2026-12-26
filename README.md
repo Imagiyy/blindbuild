@@ -51,8 +51,8 @@ Open:
 - Add `?mock=1` (or set `VITE_MOCK=1`) to preview client UI phases without a live partner.
 
 - `npm run seed:demo && npm start` → open `http://localhost:3000`
-- Demo teacher dashboard: `http://localhost:3000/teacher/demo-saigon-english-centre?key=demo-saigon-english-2026`
-- Sample replay: `http://localhost:3000/replay/demo-round-13?key=demo-saigon-english-2026`
+- Demo teacher dashboard: `http://localhost:3000/teacher/demo-saigon-english-centre#key=demo-saigon-english-2026`
+- Sample replay: `http://localhost:3000/replay/demo-round-13#key=demo-saigon-english-2026`
 - `npm run -w server debrief:try` → inspect debrief wording on 5 golden round fixtures
 
 To run the production build locally on one port without demo seed data:

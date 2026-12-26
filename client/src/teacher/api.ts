@@ -111,8 +111,22 @@ export async function assignClassPack(
   return data.packs;
 }
 
-export function getExportCsvUrl(classId: string, teacherKey: string): string {
-  return `/api/teacher/classes/${encodeURIComponent(classId)}/export.csv?key=${encodeURIComponent(teacherKey)}`;
+/** Downloads the class CSV, sending the key as a header so it never appears in a URL. */
+export async function downloadExportCsv(classId: string, teacherKey: string): Promise<void> {
+  const res = await fetch(`/api/teacher/classes/${encodeURIComponent(classId)}/export.csv`, {
+    headers: { "x-teacher-key": teacherKey },
+  });
+  if (!res.ok) throw new TeacherApiError(`Download failed (${res.status})`, res.status);
+  const disposition = res.headers.get("content-disposition") ?? "";
+  const filename = /filename="?([^";]+)"?/i.exec(disposition)?.[1] ?? "blind-build-class.csv";
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export async function fetchReplayRound(

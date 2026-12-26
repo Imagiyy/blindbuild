@@ -15,6 +15,11 @@ import { clearPartnerLevels, recordPartnerLevel } from "./voiceActivity.js";
  * - Audio never touches our server.
  * - Uses the "perfect negotiation" pattern, so both sides may offer at once without glare bugs.
  *   The polite peer is the one with the larger playerId.
+ * - Every signal carries `conn` (the sender's peer-connection id) and `to` (the receiver's, once
+ *   known). Signals meant for a connection we already closed are dropped, and a remote connection
+ *   the partner replaced is never adopted again. Without this, offers and ICE candidates still in
+ *   flight from a closed connection could land on the new one after a "hello" and fail the call.
+ * - Signals are handled one at a time, in arrival order.
  * - Speech-to-text (Web Speech API) runs separately on each player's own mic, so transcripts stay
  *   attributed to the right speaker.
  */
@@ -70,6 +75,12 @@ export function isVoiceSupported(): boolean {
 
 const SPEAKING_RMS_THRESHOLD = 0.035;
 
+function newConnId(): string {
+  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 export function useVoiceLink({
   enabled,
   selfId,
@@ -91,12 +102,20 @@ export function useVoiceLink({
   const queueRef = useRef<RtcSignalRelayPayload[]>([]);
   const mutedRef = useRef(false);
   const sessionRef = useRef(0);
+  const localConnRef = useRef<string | null>(null);
+  const remoteConnRef = useRef<string | null>(null);
+  const retiredRemoteRef = useRef<Set<string>>(new Set());
+  const signalChainRef = useRef<Promise<void>>(Promise.resolve());
 
   const active = enabled && Boolean(selfId) && Boolean(partnerId) && partnerConnected;
   const polite = Boolean(selfId && partnerId && selfId > partnerId);
 
-  const send = useCallback((payload: RtcSignalPayload) => {
-    socket.emit(CLIENT_EVENTS.RTC_SIGNAL, payload);
+  const send = useCallback((payload: RtcSignalPayload, conn = localConnRef.current) => {
+    socket.emit(CLIENT_EVENTS.RTC_SIGNAL, {
+      ...payload,
+      ...(conn ? { conn } : {}),
+      ...(remoteConnRef.current ? { to: remoteConnRef.current } : {}),
+    });
   }, []);
 
   const stopMeter = useCallback(() => {
@@ -169,9 +188,13 @@ export function useVoiceLink({
 
     const pc = new RTCPeerConnection(config);
     pcRef.current = pc;
+    const conn = newConnId();
+    localConnRef.current = conn;
+    // A new local connection is not paired with any remote one until the partner answers it.
+    remoteConnRef.current = null;
 
     pc.onicecandidate = ({ candidate }) => {
-      send({ candidate: candidate ? candidate.toJSON() : null } as RtcSignalPayload);
+      send({ candidate: candidate ? candidate.toJSON() : null } as RtcSignalPayload, conn);
     };
 
     pc.onnegotiationneeded = async () => {
@@ -180,7 +203,7 @@ export function useVoiceLink({
         await pc.setLocalDescription();
         const desc = pc.localDescription;
         if (desc && (desc.type === "offer" || desc.type === "answer")) {
-          send({ description: { type: desc.type, sdp: desc.sdp } });
+          send({ description: { type: desc.type, sdp: desc.sdp } }, conn);
         }
       } catch (err) {
         console.warn("[voice] negotiation failed", err);
@@ -238,17 +261,32 @@ export function useVoiceLink({
 
   handleSignalRef.current = async (msg: RtcSignalRelayPayload) => {
     if (!partnerId || msg.fromPlayerId !== partnerId) return;
-    const pc = pcRef.current;
+    if (msg.conn && retiredRemoteRef.current.has(msg.conn)) return; // from a replaced connection
 
-    if (msg.hello) {
-      // Partner (re)joined: start a fresh connection so they receive our offer.
-      if (pc) await createPeer();
+    if (!pcRef.current) {
+      if (!msg.hello) queueRef.current.push(msg);
       return;
     }
-    if (!pc) {
-      queueRef.current.push(msg);
-      return;
+    // Meant for one of our connections that is already closed.
+    if (msg.to && msg.to !== localConnRef.current) return;
+
+    if (msg.conn && msg.conn !== remoteConnRef.current) {
+      if (remoteConnRef.current) {
+        retiredRemoteRef.current.add(remoteConnRef.current);
+        // Addressed to our current connection: the partner built a new one for us, so just pair.
+        // Not addressed to us: they replaced theirs (reload, rejoin, voice toggled) and ours is
+        // still paired with the old one, so start fresh before handling this signal.
+        if (!msg.to) await createPeer();
+      }
+      remoteConnRef.current = msg.conn;
+    } else if (msg.hello && !msg.conn && pcRef.current.remoteDescription) {
+      // Older client without connection ids: keep the previous behaviour.
+      await createPeer();
     }
+    if (msg.hello) return;
+
+    const pc = pcRef.current;
+    if (!pc) return;
 
     try {
       if (msg.description) {
@@ -280,7 +318,11 @@ export function useVoiceLink({
   // Listen for relayed signals for the whole lifetime of the hook.
   useEffect(() => {
     const onSignal = (msg: RtcSignalRelayPayload) => {
-      void handleSignalRef.current(msg);
+      // One at a time: handling can await (createPeer, setRemoteDescription), and overlapping
+      // handlers would apply signals out of order.
+      signalChainRef.current = signalChainRef.current
+        .then(() => handleSignalRef.current(msg))
+        .catch((err) => console.warn("[voice] signal handling failed", err));
     };
     socket.on(SERVER_EVENTS.RTC_SIGNAL, onSignal);
     return () => {

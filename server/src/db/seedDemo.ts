@@ -585,10 +585,10 @@ export function seedDemoDatabase(
       classCode: DEMO_CLASS_CODE,
       className: DEMO_CLASS_NAME,
       teacherKey: DEMO_TEACHER_KEY,
-      teacherUrl: `/teacher/${DEMO_CLASS_ID}?key=${DEMO_TEACHER_KEY}`,
+      teacherUrl: `/teacher/${DEMO_CLASS_ID}#key=${encodeURIComponent(DEMO_TEACHER_KEY)}`,
       studentCount: DEMO_STUDENTS.length,
       roundCount: 30,
-      sampleReplayUrl: `/replay/${latestRoundId}?key=${DEMO_TEACHER_KEY}`,
+      sampleReplayUrl: `/replay/${latestRoundId}#key=${encodeURIComponent(DEMO_TEACHER_KEY)}`,
       avgScoreEarly: avg(earlyScores),
       avgScoreLate: avg(lateScores),
     };

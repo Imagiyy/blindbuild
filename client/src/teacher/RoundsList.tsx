@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { StarIcon } from "../game/Icons.js";
+import { teacherKeyHash } from "./key.js";
 import { formatDurationSec, formatShortTimestamp, scoreToneClass } from "./format.js";
 import { PlayIcon } from "./TeacherIcons.js";
 import type { ClassRoundRow } from "./types.js";
@@ -24,7 +25,7 @@ export function RoundsList({ rounds, teacherKey }: RoundsListProps) {
   return (
     <div className="space-y-2.5">
       {rounds.map((round) => {
-        const replayHref = `/replay/${encodeURIComponent(round.id)}?key=${encodeURIComponent(teacherKey)}`;
+        const replayHref = `/replay/${encodeURIComponent(round.id)}${teacherKeyHash(teacherKey)}`;
         return (
           <div
             key={round.id}

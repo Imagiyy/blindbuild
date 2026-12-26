@@ -26,3 +26,26 @@ test("voice: both players get a live peer-to-peer audio link in the lobby", asyn
     await builderContext.close();
   }
 });
+
+test("voice: the call comes back after one player reloads", async ({ browser }) => {
+  const { describerContext, builderContext, describerPage, builderPage } =
+    await createRoomAndJoin(browser);
+  try {
+    for (const page of [describerPage, builderPage]) {
+      await expect(page.getByTestId("voice-control")).toContainText(/talking with/i, {
+        timeout: 20_000,
+      });
+    }
+    // The reload makes a new peer connection; signals still in flight for the old one must be
+    // ignored so the new call connects.
+    await builderPage.reload();
+    for (const page of [describerPage, builderPage]) {
+      await expect(page.getByTestId("voice-control")).toContainText(/talking with/i, {
+        timeout: 25_000,
+      });
+    }
+  } finally {
+    await describerContext.close();
+    await builderContext.close();
+  }
+});

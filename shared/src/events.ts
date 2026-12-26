@@ -16,7 +16,7 @@ import {
 } from "./schemas.js";
 
 /**
- * Contract version: v1.2 (v1 frozen at M0; v1.1 living_room theme; v1.2 demo flag + rtc:signal voice relay; v1.3 previousTotal on reveal + survey:submit; v1.4 secret sessionToken required to rejoin).
+ * Contract version: v1.2 (v1 frozen at M0; v1.1 living_room theme; v1.2 demo flag + rtc:signal voice relay; v1.3 previousTotal on reveal + survey:submit; v1.4 secret sessionToken required to rejoin; v1.5 rtc:signal conn/to connection ids).
  * Only the orchestrator edits shared/src/types.ts and shared/src/events.ts.
  * Request changes in docs/HANDOFF.md under "## Requests".
  */
@@ -236,12 +236,18 @@ export const RtcCandidateSchema = z.object({
   usernameFragment: z.string().max(256).nullable().optional(),
 });
 
+export const RtcConnIdSchema = z.string().min(1).max(64);
+
 export const RtcSignalPayloadSchema = z
   .object({
     description: RtcDescriptionSchema.optional(),
     candidate: RtcCandidateSchema.nullable().optional(),
     /** "hello" asks the partner to (re)start negotiation, e.g. after a reload. */
     hello: z.literal(true).optional(),
+    /** v1.5: id of the sender's peer connection, so stale signals from a closed one are dropped. */
+    conn: RtcConnIdSchema.optional(),
+    /** v1.5: id of the receiver's peer connection this signal is meant for (absent = any/new). */
+    to: RtcConnIdSchema.optional(),
   })
   .refine((v) => v.description || v.candidate !== undefined || v.hello, {
     message: "rtc:signal needs description, candidate or hello",
@@ -253,6 +259,8 @@ export const RtcSignalRelayPayloadSchema = z.object({
   description: RtcDescriptionSchema.optional(),
   candidate: RtcCandidateSchema.nullable().optional(),
   hello: z.literal(true).optional(),
+  conn: RtcConnIdSchema.optional(),
+  to: RtcConnIdSchema.optional(),
 });
 export type RtcSignalRelayPayload = z.infer<typeof RtcSignalRelayPayloadSchema>;
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { GameHeader } from "../game/GameHeader.js";
 import { CheckIcon, CopyIcon, SparkleIcon, StarIcon } from "../game/Icons.js";
 import { loadViHintsPref, saveViHintsPref } from "../i18n.js";
@@ -7,11 +7,12 @@ import {
   TeacherApiError,
   assignClassPack,
   fetchDashboardBundle,
-  getExportCsvUrl,
+  downloadExportCsv,
   type DashboardBundle,
 } from "../teacher/api.js";
 import { ErrorBarChart } from "../teacher/ErrorBarChart.js";
 import { LessonPacksGrid } from "../teacher/LessonPacksGrid.js";
+import { useTeacherKey } from "../teacher/key.js";
 import { RoundsList } from "../teacher/RoundsList.js";
 import { ScoreTrendChart } from "../teacher/ScoreTrendChart.js";
 import { StudentsTable } from "../teacher/StudentsTable.js";
@@ -21,8 +22,7 @@ const POLL_INTERVAL_MS = 5000;
 
 export function TeacherClass() {
   const { classId } = useParams();
-  const [searchParams] = useSearchParams();
-  const teacherKey = searchParams.get("key")?.trim() ?? "";
+  const teacherKey = useTeacherKey() ?? "";
 
   const [viHints, setViHints] = useState(() => loadViHintsPref());
   const [data, setData] = useState<DashboardBundle | null>(null);
@@ -32,6 +32,7 @@ export function TeacherClass() {
   const [lastUpdated, setLastUpdated] = useState<number | null>(null);
   const [assigningPackId, setAssigningPackId] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
+  const [csvError, setCsvError] = useState<string | null>(null);
 
   const toggleVi = () => {
     setViHints((prev) => {
@@ -44,7 +45,7 @@ export function TeacherClass() {
   const loadDashboard = useCallback(
     async (signal?: AbortSignal, silent = false) => {
       if (!classId || !teacherKey) {
-        setAuthError("This dashboard link is missing its secret teacher key (?key=...).");
+        setAuthError("This dashboard link is missing its secret teacher key (#key=...).");
         setLoading(false);
         return;
       }
@@ -152,7 +153,15 @@ export function TeacherClass() {
   const kpis = data?.summary.kpis;
   const suggested = data?.summary.suggestedLesson;
   const suggestedPack = data?.packs.find((p) => p.id === suggested?.packId);
-  const csvUrl = classId && teacherKey ? getExportCsvUrl(classId, teacherKey) : "#";
+  const handleExportCsv = async () => {
+    if (!classId || !teacherKey) return;
+    setCsvError(null);
+    try {
+      await downloadExportCsv(classId, teacherKey);
+    } catch {
+      setCsvError("The CSV download failed. Try again.");
+    }
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -239,10 +248,19 @@ export function TeacherClass() {
                   <RefreshIcon className="w-4 h-4" />
                   Refresh
                 </button>
-                <a href={csvUrl} download className="btn-sunny min-h-[44px] px-4 text-sm">
+                <button
+                  type="button"
+                  onClick={() => void handleExportCsv()}
+                  className="btn-sunny min-h-[44px] px-4 text-sm"
+                >
                   <DownloadIcon className="w-4 h-4" />
                   Export CSV
-                </a>
+                </button>
+                {csvError ? (
+                  <span role="alert" className="text-sm text-error-dark">
+                    {csvError}
+                  </span>
+                ) : null}
               </div>
             </section>
 

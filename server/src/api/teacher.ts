@@ -30,7 +30,8 @@ function readSingleString(value: unknown): string | undefined {
 }
 
 function readTeacherKey(req: Request): string | undefined {
-  return readSingleString(req.header("x-teacher-key")) ?? readSingleString(req.query.key);
+  // Header only: a key in the query string would land in proxy and host request logs.
+  return readSingleString(req.header("x-teacher-key"));
 }
 
 function sanitizeFilenameSegment(value: string): string {
@@ -62,7 +63,7 @@ export function createTeacherRouter(repo: Repository): Router {
       name: classRecord.name,
       teacherName: classRecord.teacher_name,
       teacherKey,
-      teacherUrl: `/teacher/${classRecord.id}?key=${teacherKey}`,
+      teacherUrl: `/teacher/${classRecord.id}#key=${encodeURIComponent(teacherKey)}`,
     });
   });
 

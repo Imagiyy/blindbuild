@@ -134,7 +134,9 @@ describe("Teacher API and queries", () => {
     };
     expect(created.classCode).toHaveLength(6);
     expect(created.teacherKey.length).toBeGreaterThanOrEqual(32);
-    expect(created.teacherUrl).toBe(`/teacher/${created.classId}?key=${created.teacherKey}`);
+    expect(created.teacherUrl).toBe(
+      `/teacher/${created.classId}#key=${encodeURIComponent(created.teacherKey)}`,
+    );
 
     // Auth guard 401 checks
     const endpoints = ["summary", "errors", "students", "rounds", "packs", "export.csv"];
@@ -333,10 +335,16 @@ describe("Teacher API and queries", () => {
     expect(assignBody.ok).toBe(true);
     expect(assignBody.packs.find((p) => p.id === "hotel_pro")?.assigned).toBe(true);
 
-    // CSV export via query param fallback
-    const csvRes = await fetch(
+    // A key in the query string is refused (it would end up in request logs).
+    const queryRes = await fetch(
       `${baseUrl}/api/teacher/classes/${created.classId}/export.csv?key=${created.teacherKey}`,
     );
+    expect(queryRes.status).toBe(401);
+
+    // CSV export with the header
+    const csvRes = await fetch(`${baseUrl}/api/teacher/classes/${created.classId}/export.csv`, {
+      headers: { "x-teacher-key": created.teacherKey },
+    });
     expect(csvRes.status).toBe(200);
     expect(csvRes.headers.get("content-type")).toContain("text/csv");
     expect(csvRes.headers.get("content-disposition")).toContain("attachment;");

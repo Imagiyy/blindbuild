@@ -131,3 +131,9 @@ Append-only coordination log across lanes.
 - **Docs:** video script, Devpost write-up and playtest kit (`docs/PLAYTEST_KIT.md`) updated.
 - **Not done (low priority):** teacher key still in the URL; voice signals have no per-connection id (rare "failed" call if both press voice at once); zod / react-router major upgrades.
 - Checks: `npm run check` 64 + 64 pass, build OK, e2e 8/8.
+
+### 2026-12-26 — Teacher key out of URLs, voice signal ids (orchestrator)
+
+- **Teacher key:** links use `#key=` (the fragment is never sent to the server); old `?key=` links are rewritten on load (`client/src/teacher/key.ts`). The CSV downloads via `fetch` with `x-teacher-key`. The server now accepts the key only as a header. e2e: `teacher-key.spec.ts`.
+- **Contract v1.5:** `rtc:signal` carries optional `conn` / `to` peer-connection ids. Signals for a closed connection are dropped, replaced remote connections are never reused, and signals are handled in order. e2e: voice recovers after a reload.
+- Checks: `npm run check` 64 + 64, build OK, e2e 10/10.

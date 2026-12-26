@@ -21,7 +21,7 @@ re-record it as often as you need.
 4. Create the game from **`/?demo=1`** on the Home page. That gives a 90-second timer and a Demo badge.
 5. Close other tabs and turn off notifications. Zoom both windows to 100%.
 6. Have the teacher dashboard ready in a third tab:
-   `/teacher/demo-saigon-english-centre?key=demo-saigon-english-2026`
+   `/teacher/demo-saigon-english-centre#key=demo-saigon-english-2026`
 7. Record with the default **template debrief** (no API key, no local model). That is what the deployed
    site uses. The optional Ollama mode has not been tested with a real model, so don't show it in the video.
 
