@@ -249,8 +249,8 @@ export const RtcSignalPayloadSchema = z
     /** v1.5: id of the receiver's peer connection this signal is meant for (absent = any/new). */
     to: RtcConnIdSchema.optional(),
   })
-  .refine((v) => v.description || v.candidate !== undefined || v.hello, {
-    message: "rtc:signal needs description, candidate or hello",
+  .refine((v) => Boolean(v.description) || v.candidate !== undefined || v.hello === true, {
+    error: "rtc:signal needs description, candidate or hello",
   });
 export type RtcSignalPayload = z.infer<typeof RtcSignalPayloadSchema>;
 

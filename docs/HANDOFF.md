@@ -137,3 +137,10 @@ Append-only coordination log across lanes.
 - **Teacher key:** links use `#key=` (the fragment is never sent to the server); old `?key=` links are rewritten on load (`client/src/teacher/key.ts`). The CSV downloads via `fetch` with `x-teacher-key`. The server now accepts the key only as a header. e2e: `teacher-key.spec.ts`.
 - **Contract v1.5:** `rtc:signal` carries optional `conn` / `to` peer-connection ids. Signals for a closed connection are dropped, replaced remote connections are never reused, and signals are handled in order. e2e: voice recovers after a reload.
 - Checks: `npm run check` 64 + 64, build OK, e2e 10/10.
+
+### 2026-12-26 — Dependency upgrades for audit fixes (orchestrator)
+
+- **zod 3.24 → 4.6.7** (shared + server; GHSA-mrhx-c7xc-m3w5). One deduped copy: `@anthropic-ai/sdk` accepts `^3.25 || ^4` and now uses 4.6.7. Code: `error.flatten()` → `z.flattenError(error)`, `z.ZodTypeAny` → `z.ZodType`, string messages → `{ error }`, and the `rtc:signal` refine uses `error:` and returns a boolean. No schema behaviour change.
+- **react-router-dom 6.28 → 7.18.8** (client). No code changes; the app only uses `BrowserRouter`/`Routes`/`Link`/hooks, which are the same in v7.
+- `npm audit --omit=dev`: 0 vulnerabilities. Client main chunk is about 58 kB bigger (346 → 404 kB raw). Vite prints harmless Rollup warnings about `@__PURE__` comments inside zod.
+- Checks: `npm run check` 64 + 64, format, build OK, e2e 10/10.

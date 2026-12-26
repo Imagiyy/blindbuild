@@ -12,7 +12,7 @@ import {
 } from "@bb/shared";
 import express, { type Express } from "express";
 import { Server } from "socket.io";
-import type { z } from "zod";
+import { z } from "zod";
 import { createAdminRouter } from "./api/admin.js";
 import { createRoundsRouter } from "./api/rounds.js";
 import { createTeacherRouter } from "./api/teacher.js";
@@ -50,7 +50,7 @@ export interface BlindBuildServer {
   close: () => Promise<void>;
 }
 
-function parsePayload<T extends z.ZodTypeAny>(
+function parsePayload<T extends z.ZodType>(
   schema: T,
   raw: unknown,
   eventName: string,
@@ -62,7 +62,7 @@ function parsePayload<T extends z.ZodTypeAny>(
     if (!quiet) {
       console.warn(
         `[socket ${socketId}] invalid payload for ${eventName}:`,
-        result.error.flatten(),
+        z.flattenError(result.error),
       );
     }
     return null;

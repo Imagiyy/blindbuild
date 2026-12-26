@@ -14,12 +14,12 @@ import {
 } from "../db/teacherQueries.js";
 
 const CreateClassBodySchema = z.object({
-  name: z.string().trim().min(1, "Class name is required").max(80),
-  teacherName: z.string().trim().min(1, "Teacher name is required").max(60),
+  name: z.string().trim().min(1, { error: "Class name is required" }).max(80),
+  teacherName: z.string().trim().min(1, { error: "Teacher name is required" }).max(60),
 });
 
 const AssignPackBodySchema = z.object({
-  packId: z.string().trim().min(1, "packId is required").max(64),
+  packId: z.string().trim().min(1, { error: "packId is required" }).max(64),
 });
 
 function readSingleString(value: unknown): string | undefined {
@@ -47,7 +47,7 @@ export function createTeacherRouter(repo: Repository): Router {
     if (!parsed.success) {
       res.status(400).json({
         error: "Invalid request body",
-        details: parsed.error.flatten(),
+        details: z.flattenError(parsed.error),
       });
       return;
     }
@@ -116,7 +116,7 @@ export function createTeacherRouter(repo: Repository): Router {
     if (!parsed.success) {
       res.status(400).json({
         error: "Invalid request body",
-        details: parsed.error.flatten(),
+        details: z.flattenError(parsed.error),
       });
       return;
     }
