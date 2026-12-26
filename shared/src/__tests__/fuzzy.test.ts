@@ -24,6 +24,20 @@ describe("fuzzy object mentions (speech-recognition slips)", () => {
     expect(fuzzyMentions("lump of clay", "rug")).toBe(false); // different first letter
   });
 
+  it("ignores everyday words one letter away from an object name", () => {
+    const cases: [string, string][] = [
+      ["you can run now", "rug"],
+      ["you may turn it", "mat"],
+      ["sit on my lap", "lamp"],
+      ["do it yourself", "shelf"],
+      ["a soft voice", "sofa"],
+      ["click here", "clock"],
+      ["chain of thought", "chair"],
+    ];
+    for (const [text, term] of cases)
+      expect(fuzzyMentions(text, term), `${text} / ${term}`).toBe(false);
+  });
+
   it("links a misheard quote to the right error in attribution", () => {
     const bedroom = getSceneById("bedroom_a2")!;
     const build = bedroom.target.map((p) => ({ ...p }));

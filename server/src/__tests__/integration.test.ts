@@ -238,10 +238,33 @@ describe("Blind Build socket & API integration", () => {
       SERVER_EVENTS.ROOM_STATE,
       (s) => s.paused === false && s.phase === "playing",
     );
+    // Security: a player id is public (it is in every room:state), so knowing it is not enough.
+    // The builder trying to take the describer's seat with a guessed token is refused.
+    const hijacker = await connectSocket(baseUrl);
+    sockets.push(hijacker);
+    const hijackAck = await new Promise<RoomJoinAck>((resolve) => {
+      hijacker.emit(
+        CLIENT_EVENTS.ROOM_REJOIN,
+        {
+          roomCode: createAck.roomCode,
+          playerId: createAck.playerId!,
+          sessionToken: "x".repeat(32),
+        },
+        resolve,
+      );
+    });
+    expect(hijackAck.ok).toBe(false);
+    expect(joinAck.sessionToken).toBeTruthy();
+    expect(joinAck.sessionToken).not.toBe(createAck.sessionToken);
+
     const rejoinAck = await new Promise<RoomJoinAck>((resolve) => {
       partnerReconnected.emit(
         CLIENT_EVENTS.ROOM_REJOIN,
-        { roomCode: createAck.roomCode, playerId: joinAck.playerId! },
+        {
+          roomCode: createAck.roomCode,
+          playerId: joinAck.playerId!,
+          sessionToken: joinAck.sessionToken!,
+        },
         resolve,
       );
     });

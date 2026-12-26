@@ -21,6 +21,17 @@ if (process.env.SEED_DEMO_ON_BOOT !== "false") {
 await server.listen(PORT);
 console.info(`[server] Blind Build listening on http://localhost:${PORT}`);
 console.info(`[server] Debrief mode: ${describeDebriefMode()}`);
+if (process.env.NODE_ENV === "production") {
+  if (!process.env.PUBLIC_URL) {
+    console.warn("[server] WARNING: PUBLIC_URL is not set, so any website may open game sockets.");
+  }
+  const salt = process.env.TEACHER_SECRET_SALT;
+  if (!salt || salt === "change-me") {
+    console.warn(
+      "[server] WARNING: TEACHER_SECRET_SALT is missing or the default. Set a random value.",
+    );
+  }
+}
 
 const shutdown = async () => {
   await server.close();

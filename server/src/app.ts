@@ -79,7 +79,17 @@ export function createBlindBuildServer(options: BlindBuildServerOptions = {}): B
   const clientDist = options.clientDist ?? DEFAULT_CLIENT_DIST;
 
   const app = express();
-  app.use(express.json());
+  app.disable("x-powered-by");
+  // Basic hardening for a public deployment: no MIME sniffing, no framing by other sites
+  // (clickjacking), and no full URLs (which can hold a teacher key) in Referer headers.
+  app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    next();
+  });
+  app.use(express.json({ limit: "100kb" }));
 
   app.get("/api/health", (_req, res) => {
     res.json({

@@ -277,11 +277,20 @@ export function RevealSequence({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center gap-2 shrink-0">
-                  <button type="button" onClick={onNextRound} className="btn-describer">
+                  {/* The server only starts the next round once feedback is ready (phase "debrief"),
+                      and the round is saved for replay at the same moment, so wait for it. */}
+                  <button
+                    type="button"
+                    onClick={onNextRound}
+                    disabled={!debrief}
+                    aria-disabled={!debrief}
+                    title={debrief ? undefined : UI_STRINGS.slots.debriefLoading}
+                    className="btn-describer disabled:opacity-60 disabled:cursor-wait"
+                  >
                     <SwapIcon className="w-5 h-5" />
-                    {UI_STRINGS.reveal.nextRound}
+                    {debrief ? UI_STRINGS.reveal.nextRound : UI_STRINGS.slots.debriefLoading}
                   </button>
-                  {roundId ? (
+                  {roundId && debrief ? (
                     <Link to={`/replay/${roundId}`} className="btn-neutral">
                       {UI_STRINGS.reveal.seeReplay}
                     </Link>

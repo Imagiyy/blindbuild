@@ -119,3 +119,15 @@ Append-only coordination log across lanes.
 - **Bug fixed:** a just-placed item was deselected immediately because the server echo had not arrived yet (selection now clears only after the item was seen and then removed).
 - **Verified:** check (62 shared + 64 server), format, build, e2e **8/8** (new `keyboard.spec.ts`, `phone-portrait.spec.ts`); privacy page and portrait builder checked by screenshot.
 - **Scoring tie-break (same day):** when a subject breaks the same kind of relation against a fixture and against furniture, the error now names the furniture. Found in the demo round: "beside the bed" was coached as "to the right of the window"; now "to the right of the bed". Regression test in `scoring.test.ts`; scores are unchanged (only which error is reported).
+
+### 2026-12-26 — Review + security fixes (orchestrator)
+
+- **Contract v1.4:** create/join acks return a secret `sessionToken`; `room:rejoin` requires it (timing-safe compare). Fixes a builder rejoining as the describer with the public player id and receiving the target.
+- **Abuse limits:** right-most `X-Forwarded-For` only (`TRUST_PROXY=false` to ignore it); room creates 10/min per IP, max 2000 rooms, 10 spectators per room; final chat 40/min per socket, 300 per round; surveys 6/min and only for a saved round of the same room. GC now clears score history, tokens and stale rate windows.
+- **Playtest data:** `?demo=1` rounds are marked and excluded from the report, surveys included.
+- **Server:** security headers (nosniff, frame-ancestors none, no-referrer, no X-Powered-By); startup warnings when `PUBLIC_URL` or `TEACHER_SECRET_SALT` is missing.
+- **Client:** "Next round" and the replay link wait for the debrief; Ctrl/Cmd/Alt shortcuts and keys behind the Done dialog no longer place furniture; the "+N" badge survives a reload.
+- **Attribution:** more common words blocked from fuzzy matching; a fuzzy hit counts half as much as an exact mention.
+- **Docs:** video script, Devpost write-up and playtest kit (`docs/PLAYTEST_KIT.md`) updated.
+- **Not done (low priority):** teacher key still in the URL; voice signals have no per-connection id (rare "failed" call if both press voice at once); zod / react-router major upgrades.
+- Checks: `npm run check` 64 + 64 pass, build OK, e2e 8/8.

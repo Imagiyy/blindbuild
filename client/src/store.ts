@@ -155,7 +155,7 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
             return;
           }
           if (ack.playerId) {
-            saveStoredSession(ack.roomCode, ack.playerId, name);
+            saveStoredSession(ack.roomCode, ack.playerId, name, ack.sessionToken);
           }
           set({
             roomCode: ack.roomCode,
@@ -196,7 +196,7 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
             return;
           }
           if (ack.playerId) {
-            saveStoredSession(normalizedCode, ack.playerId, name);
+            saveStoredSession(normalizedCode, ack.playerId, name, ack.sessionToken);
           }
           set({
             roomCode: normalizedCode,
@@ -219,9 +219,17 @@ export const useGameStore = create<GameStoreState>()((set, get) => ({
         resolve({ ok: false, error: message });
       }, ACK_TIMEOUT_MS);
 
+      const sessionToken = getStoredSession().sessionToken;
+      if (!sessionToken) {
+        settled = true;
+        clearTimeout(timer);
+        clearStoredSession();
+        resolve({ ok: false, error: "Session expired" });
+        return;
+      }
       socket.emit(
         CLIENT_EVENTS.ROOM_REJOIN,
-        { roomCode: normalizedCode, playerId },
+        { roomCode: normalizedCode, playerId, sessionToken },
         (ack: RoomJoinAck) => {
           if (settled) return;
           settled = true;

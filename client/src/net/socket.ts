@@ -12,11 +12,14 @@ export const SESSION_STORAGE_KEYS = {
   roomCode: "bb_room_code",
   playerId: "bb_player_id",
   playerName: "bb_player_name",
+  /** v1.4: secret needed to rejoin; player ids alone are public. */
+  sessionToken: "bb_session_token",
 } as const;
 
 export interface StoredSession {
   roomCode: string | null;
   playerId: string | null;
+  sessionToken: string | null;
 }
 
 function getStorage(): Storage | null {
@@ -30,22 +33,32 @@ function getStorage(): Storage | null {
 
 export function getStoredSession(): StoredSession {
   const storage = getStorage();
-  if (!storage) return { roomCode: null, playerId: null };
+  if (!storage) return { roomCode: null, playerId: null, sessionToken: null };
   const roomCode = storage.getItem(SESSION_STORAGE_KEYS.roomCode);
   const playerId = storage.getItem(SESSION_STORAGE_KEYS.playerId);
+  const sessionToken = storage.getItem(SESSION_STORAGE_KEYS.sessionToken);
   return {
     roomCode: roomCode ? roomCode.trim().toUpperCase() : null,
     playerId: playerId ? playerId.trim() : null,
+    sessionToken: sessionToken ? sessionToken.trim() : null,
   };
 }
 
-export function saveStoredSession(roomCode: string, playerId: string, playerName?: string): void {
+export function saveStoredSession(
+  roomCode: string,
+  playerId: string,
+  playerName?: string,
+  sessionToken?: string,
+): void {
   const storage = getStorage();
   if (!storage) return;
   storage.setItem(SESSION_STORAGE_KEYS.roomCode, roomCode.trim().toUpperCase());
   storage.setItem(SESSION_STORAGE_KEYS.playerId, playerId.trim());
   if (playerName !== undefined) {
     storage.setItem(SESSION_STORAGE_KEYS.playerName, playerName.trim());
+  }
+  if (sessionToken !== undefined) {
+    storage.setItem(SESSION_STORAGE_KEYS.sessionToken, sessionToken);
   }
 }
 
@@ -54,6 +67,7 @@ export function clearStoredSession(): void {
   if (!storage) return;
   storage.removeItem(SESSION_STORAGE_KEYS.roomCode);
   storage.removeItem(SESSION_STORAGE_KEYS.playerId);
+  storage.removeItem(SESSION_STORAGE_KEYS.sessionToken);
 }
 
 /**
@@ -98,18 +112,22 @@ export function wireAutoRejoin(target: BlindBuildSocket = socket): void {
     const isReconnect = hasConnectedOnce;
     hasConnectedOnce = true;
 
-    const { roomCode, playerId } = getStoredSession();
-    if (!roomCode || !playerId) return;
+    const { roomCode, playerId, sessionToken } = getStoredSession();
+    if (!roomCode || !playerId || !sessionToken) return;
     if (!shouldAutoRejoinOnConnect(roomCode, isReconnect)) return;
 
-    target.emit(CLIENT_EVENTS.ROOM_REJOIN, { roomCode, playerId }, (res: RoomJoinAck) => {
-      if (!res.ok) {
-        clearStoredSession();
-      }
-      for (const listener of rejoinListeners) {
-        listener(res);
-      }
-    });
+    target.emit(
+      CLIENT_EVENTS.ROOM_REJOIN,
+      { roomCode, playerId, sessionToken },
+      (res: RoomJoinAck) => {
+        if (!res.ok) {
+          clearStoredSession();
+        }
+        for (const listener of rejoinListeners) {
+          listener(res);
+        }
+      },
+    );
   });
 }
 

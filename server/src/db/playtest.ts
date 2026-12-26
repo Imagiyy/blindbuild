@@ -19,7 +19,16 @@ export function ensurePlaytestTables(db: Database.Database): void {
       created_at INTEGER NOT NULL,
       PRIMARY KEY (round_id, player_id)
     );
+    CREATE TABLE IF NOT EXISTS demo_rounds (
+      round_id TEXT PRIMARY KEY
+    );
   `);
+}
+
+/** Rounds played in a `?demo=1` room (rehearsals, the demo video): never counted as playtests. */
+export function markDemoRound(db: Database.Database, roundId: string): void {
+  ensurePlaytestTables(db);
+  db.prepare(`INSERT OR IGNORE INTO demo_rounds (round_id) VALUES (?)`).run(roundId);
 }
 
 export interface SurveyInput {
@@ -88,9 +97,10 @@ function hasTable(db: Database.Database, name: string): boolean {
 
 export function buildPlaytestReport(db: Database.Database, since = 0): PlaytestReport {
   ensurePlaytestTables(db);
-  const demoFilter = hasTable(db, "class_meta")
+  const demoClassFilter = hasTable(db, "class_meta")
     ? `AND (r.class_id IS NULL OR r.class_id NOT IN (SELECT class_id FROM class_meta WHERE is_demo = 1))`
     : "";
+  const demoFilter = `${demoClassFilter} AND r.id NOT IN (SELECT round_id FROM demo_rounds)`;
 
   const rows = db
     .prepare(
@@ -133,7 +143,11 @@ export function buildPlaytestReport(db: Database.Database, since = 0): PlaytestR
   const totalErrors = errorRows.reduce((a, r) => a + r.count, 0);
 
   const surveyRows = db
-    .prepare(`SELECT s.useful, s.play_again, s.why FROM survey_responses s WHERE s.created_at >= ?`)
+    .prepare(
+      `SELECT s.useful, s.play_again, s.why FROM survey_responses s
+       JOIN rounds r ON r.id = s.round_id
+       WHERE s.created_at >= ? ${demoFilter}`,
+    )
     .all(since) as { useful: number; play_again: number; why: string | null }[];
 
   return {

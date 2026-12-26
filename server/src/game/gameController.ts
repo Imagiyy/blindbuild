@@ -20,7 +20,7 @@ import {
   type Utterance,
 } from "@bb/shared";
 import type { Server, Socket } from "socket.io";
-import { insertSurvey } from "../db/playtest.js";
+import { insertSurvey, markDemoRound } from "../db/playtest.js";
 import type { Repository } from "../db/sqlite.js";
 import { DEFAULT_IDLE_ROOM_TTL_MS, RoomManager, type Room } from "../rooms/roomManager.js";
 import {
@@ -42,10 +42,52 @@ const RTC_SIGNALS_PER_MINUTE = 300;
 export const MAX_FAILED_JOINS = 15;
 const FAILED_JOIN_WINDOW_MS = 5 * 60_000;
 
+/** Abuse limits for a public deployment. */
+export const MAX_SPECTATORS_PER_ROOM = 10;
+export const MAX_ROOMS = 2000;
+export const MAX_UTTERANCES_PER_ROUND = 300;
+const ROOM_CREATES_PER_MINUTE = 10;
+const FINAL_UTTERANCES_PER_MINUTE = 40;
+const SURVEYS_PER_MINUTE = 6;
+
+/**
+ * Client IP for rate limits. The LEFT-most X-Forwarded-For entry is whatever the client sent,
+ * so trust only the right-most one (added by the proxy in front of us, e.g. Render), and only
+ * when TRUST_PROXY is not "false". Without a proxy header, use the socket address.
+ */
 function clientIp(socket: TypedSocket): string {
   const forwarded = socket.handshake.headers["x-forwarded-for"];
-  const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0]?.trim();
-  return first || socket.handshake.address || "unknown";
+  const raw = Array.isArray(forwarded) ? forwarded.join(",") : forwarded;
+  const parts = raw
+    ?.split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const last = process.env.TRUST_PROXY === "false" ? undefined : parts?.[parts.length - 1];
+  return last || socket.handshake.address || "unknown";
+}
+
+/** Sliding-window limiter: records `now` and returns true while under `limit` per `windowMs`. */
+function allowRate(
+  map: Map<string, number[]>,
+  key: string,
+  limit: number,
+  windowMs: number,
+  now: number,
+): boolean {
+  const recent = (map.get(key) ?? []).filter((t) => now - t < windowMs);
+  if (recent.length >= limit) {
+    map.set(key, recent);
+    return false;
+  }
+  recent.push(now);
+  map.set(key, recent);
+  return true;
+}
+
+function tokensMatch(given: string, expected: string): boolean {
+  const a = crypto.createHash("sha256").update(given).digest();
+  const b = crypto.createHash("sha256").update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
 }
 
 interface RoomTimers {
@@ -76,6 +118,11 @@ export class GameController {
   private readonly timers = new Map<string, RoomTimers>();
   private readonly rtcRate = new Map<string, number[]>();
   private readonly failedJoins = new Map<string, number[]>();
+  private readonly createRate = new Map<string, number[]>();
+  private readonly chatRate = new Map<string, number[]>();
+  private readonly surveyRate = new Map<string, number[]>();
+  /** `${roomCode}:${playerId}` -> secret rejoin token. Player ids are public; tokens are not. */
+  private readonly sessionTokens = new Map<string, string>();
   /** Totals of earlier rounds per room, for the "+N vs last round" badge. */
   private readonly scoreHistory = new Map<string, number[]>();
   private readonly countdownTickMs: number;
@@ -100,9 +147,20 @@ export class GameController {
 
     const gcIntervalMs = options.idleGcIntervalMs ?? 10 * 60 * 1000;
     this.gcTimer = setInterval(() => {
-      const removed = this.rooms.gcIdleRooms(Date.now(), this.idleRoomTtlMs);
+      const now = Date.now();
+      const removed = this.rooms.gcIdleRooms(now, this.idleRoomTtlMs);
       for (const roomCode of removed) {
         this.clearAllTimers(roomCode);
+        this.scoreHistory.delete(roomCode);
+        for (const key of this.sessionTokens.keys()) {
+          if (key.startsWith(`${roomCode}:`)) this.sessionTokens.delete(key);
+        }
+      }
+      // Drop expired rate-limit windows so these maps don't grow forever.
+      for (const map of [this.failedJoins, this.createRate, this.chatRate, this.surveyRate]) {
+        for (const [key, times] of map) {
+          if (times.every((t) => now - t > FAILED_JOIN_WINDOW_MS)) map.delete(key);
+        }
       }
     }, gcIntervalMs);
     this.gcTimer.unref?.();
@@ -412,6 +470,7 @@ export class GameController {
         roomCode: room.roomCode,
         record,
       });
+      if (room.demo) markDemoRound(this.repo.db, roundId);
       room.persisted = true;
     } catch (err) {
       console.error(`[db] failed to persist round ${roundId} for room ${room.roomCode}:`, err);
@@ -428,17 +487,39 @@ export class GameController {
     payload: RoomCreatePayload,
     ack?: (res: RoomCreateAck) => void,
   ): void {
+    const now = Date.now();
+    if (
+      !allowRate(this.createRate, clientIp(socket), ROOM_CREATES_PER_MINUTE, 60_000, now) ||
+      this.rooms.size >= MAX_ROOMS
+    ) {
+      socket.emit(SERVER_EVENTS.ERROR, {
+        code: "ROOM_CREATE_LIMIT",
+        message: "Too many new games right now. Wait a minute and try again.",
+      });
+      return;
+    }
     const classId = this.resolveClassId(payload.classCode);
-    const { room, player } = this.rooms.createRoom(payload.name, socket.id, {
-      classCode: payload.classCode,
-      classId,
-      now: Date.now(),
-      demo: payload.demo ?? false,
-    });
+    let created: ReturnType<RoomManager["createRoom"]>;
+    try {
+      created = this.rooms.createRoom(payload.name, socket.id, {
+        classCode: payload.classCode,
+        classId,
+        now,
+        demo: payload.demo ?? false,
+      });
+    } catch (err) {
+      console.error("[room] create failed", err);
+      return;
+    }
+    const { room, player } = created;
     void socket.join(room.roomCode);
     this.broadcastState(room);
     if (typeof ack === "function") {
-      ack({ roomCode: room.roomCode, playerId: player.id });
+      ack({
+        roomCode: room.roomCode,
+        playerId: player.id,
+        sessionToken: this.issueSessionToken(room.roomCode, player.id),
+      });
     }
   }
 
@@ -459,6 +540,16 @@ export class GameController {
       return;
     }
 
+    const existing = this.rooms.getRoom(payload.roomCode);
+    if (
+      existing &&
+      existing.players.length >= 2 &&
+      existing.spectators.length >= MAX_SPECTATORS_PER_ROOM
+    ) {
+      if (typeof ack === "function") ack({ ok: false, error: "This room is full." });
+      return;
+    }
+
     const classId = this.resolveClassId(payload.classCode);
     const result = this.rooms.joinRoom(payload.roomCode, payload.name, socket.id, {
       classCode: payload.classCode,
@@ -468,7 +559,6 @@ export class GameController {
     if (!result.ok) {
       recentFails.push(now);
       this.failedJoins.set(ip, recentFails);
-      if (this.failedJoins.size > 10_000) this.failedJoins.clear(); // bound memory
       if (typeof ack === "function") ack({ ok: false, error: result.error });
       return;
     }
@@ -485,8 +575,19 @@ export class GameController {
     }
 
     if (typeof ack === "function") {
-      ack({ ok: true, playerId: result.playerId, isSpectator: result.isSpectator });
+      ack({
+        ok: true,
+        playerId: result.playerId,
+        isSpectator: result.isSpectator,
+        sessionToken: this.issueSessionToken(result.room.roomCode, result.playerId),
+      });
     }
+  }
+
+  private issueSessionToken(roomCode: string, playerId: string): string {
+    const token = crypto.randomBytes(24).toString("base64url");
+    this.sessionTokens.set(`${roomCode}:${playerId}`, token);
+    return token;
   }
 
   handleRoomRejoin(
@@ -494,6 +595,14 @@ export class GameController {
     payload: RoomRejoinPayload,
     ack?: (res: RoomJoinAck) => void,
   ): void {
+    // Player ids are visible to everyone in room:state, so the id alone must never be enough to
+    // take a seat (a builder could otherwise rejoin as the describer and receive the target).
+    const roomCode = payload.roomCode.trim().toUpperCase();
+    const expected = this.sessionTokens.get(`${roomCode}:${payload.playerId}`);
+    if (!expected || !tokensMatch(payload.sessionToken, expected)) {
+      if (typeof ack === "function") ack({ ok: false, error: "Session expired" });
+      return;
+    }
     const result = this.rooms.rejoinRoom(payload.roomCode, payload.playerId, socket.id, Date.now());
     if (!result.ok) {
       if (typeof ack === "function") ack({ ok: false, error: result.error });
@@ -525,11 +634,14 @@ export class GameController {
       result.room.score &&
       (result.room.phase === "reveal" || result.room.phase === "debrief")
     ) {
+      const history = this.scoreHistory.get(result.room.roomCode) ?? [];
+      const previousTotal = history.length >= 2 ? history[history.length - 2] : undefined;
       socket.emit(SERVER_EVENTS.GAME_REVEAL, {
         target: scene.target,
         build: result.room.build,
         score: result.room.score,
         roundId: result.room.roundId ?? undefined,
+        ...(previousTotal !== undefined ? { previousTotal } : {}),
       });
       if (result.room.phase === "debrief" && result.room.debrief && result.room.evidence) {
         socket.emit(SERVER_EVENTS.GAME_DEBRIEF, {
@@ -626,6 +738,11 @@ export class GameController {
       const result = shouldAllowInterim(timestamps, now);
       lookup.room.utteranceThrottle.set(player.id, result.nextTimestamps);
       if (!result.allowed) return;
+    } else if (
+      !allowRate(this.chatRate, socket.id, FINAL_UTTERANCES_PER_MINUTE, 60_000, now) ||
+      lookup.room.utterances.length >= MAX_UTTERANCES_PER_ROUND
+    ) {
+      return;
     }
 
     const utterance: Utterance = {
@@ -702,6 +819,16 @@ export class GameController {
       ack?.({ ok: false, error: "Not a player in a room" });
       return;
     }
+    if (!allowRate(this.surveyRate, socket.id, SURVEYS_PER_MINUTE, 60_000, Date.now())) {
+      ack?.({ ok: false, error: "Too many answers" });
+      return;
+    }
+    // Only a finished, saved round of THIS room can be rated (stops made-up roundIds).
+    const stored = this.repo.getRound(payload.roundId);
+    if (!stored || stored.roomCode !== lookup.room.roomCode) {
+      ack?.({ ok: false, error: "Unknown round" });
+      return;
+    }
     try {
       insertSurvey(this.repo.db, {
         roundId: payload.roundId,
@@ -721,6 +848,8 @@ export class GameController {
 
   handleDisconnect(socket: TypedSocket): void {
     this.rtcRate.delete(socket.id);
+    this.chatRate.delete(socket.id);
+    this.surveyRate.delete(socket.id);
     const lookup = this.rooms.unbindSocket(socket.id);
     if (!lookup) return;
 

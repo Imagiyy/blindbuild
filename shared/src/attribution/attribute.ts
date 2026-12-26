@@ -28,11 +28,13 @@ function termToRegex(term: string): RegExp {
   return new RegExp(`\\b${pluralPattern}\\b`, "i");
 }
 
-function textMentionsAny(text: string, terms: string[]): boolean {
+/** 1 = the object is named exactly, 0.5 = only a likely mis-hearing of it, 0 = not mentioned. */
+function mentionStrength(text: string, terms: string[]): number {
   const usable = terms.filter((term) => term.trim().length > 0);
-  if (usable.some((term) => termToRegex(term).test(text))) return true;
-  // Speech recognition slips ("lamb" for lamp, "bet" for bed): fall back to conservative fuzzy matching.
-  return usable.some((term) => fuzzyMentions(text, term));
+  if (usable.some((term) => termToRegex(term).test(text))) return 1;
+  // Speech recognition slips ("lamb" for lamp, "bet" for bed): conservative fuzzy matching,
+  // weighted lower so an exact mention always beats a near-miss said closer in time.
+  return usable.some((term) => fuzzyMentions(text, term)) ? 0.5 : 0;
 }
 
 function getObjectTerms(
@@ -142,8 +144,10 @@ export function attribute(
     }[] = [];
 
     for (const u of finalUtterances) {
-      const mentionsObject = textMentionsAny(u.text, objectTerms);
-      const mentionsRef = refTerms.length > 0 && textMentionsAny(u.text, refTerms);
+      const objectStrength = mentionStrength(u.text, objectTerms);
+      const refStrength = refTerms.length > 0 ? mentionStrength(u.text, refTerms) : 0;
+      const mentionsObject = objectStrength > 0;
+      const mentionsRef = refStrength > 0;
       const inWindow =
         lastMoveT !== undefined &&
         u.role === "describer" &&
@@ -161,8 +165,8 @@ export function attribute(
           : 0;
 
       let candidateScore = proximityScore;
-      if (mentionsObject) candidateScore += weights.objectMention;
-      if (mentionsRef) candidateScore += weights.referenceMention;
+      candidateScore += weights.objectMention * objectStrength;
+      candidateScore += weights.referenceMention * refStrength;
       if (phrases.length > 0) candidateScore += weights.spatialPhrase;
 
       scoredCandidates.push({

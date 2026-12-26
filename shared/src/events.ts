@@ -16,7 +16,7 @@ import {
 } from "./schemas.js";
 
 /**
- * Contract version: v1.2 (v1 frozen at M0; v1.1 living_room theme; v1.2 demo flag + rtc:signal voice relay; v1.3 previousTotal on reveal + survey:submit).
+ * Contract version: v1.2 (v1 frozen at M0; v1.1 living_room theme; v1.2 demo flag + rtc:signal voice relay; v1.3 previousTotal on reveal + survey:submit; v1.4 secret sessionToken required to rejoin).
  * Only the orchestrator edits shared/src/types.ts and shared/src/events.ts.
  * Request changes in docs/HANDOFF.md under "## Requests".
  */
@@ -60,6 +60,8 @@ export type RoomCreatePayload = z.infer<typeof RoomCreatePayloadSchema>;
 export const RoomCreateAckSchema = z.object({
   roomCode: z.string().length(4),
   playerId: z.string().min(1).optional(),
+  /** v1.4: secret for room:rejoin. Only ever sent to this player; never in room:state. */
+  sessionToken: z.string().min(16).optional(),
 });
 export type RoomCreateAck = z.infer<typeof RoomCreateAckSchema>;
 
@@ -74,6 +76,8 @@ export const RoomJoinAckSchema = z.object({
   ok: z.boolean(),
   playerId: z.string().min(1).optional(),
   isSpectator: z.boolean().optional(),
+  /** v1.4: secret for room:rejoin. Only ever sent to this player; never in room:state. */
+  sessionToken: z.string().min(16).optional(),
   error: z.string().optional(),
 });
 export type RoomJoinAck = z.infer<typeof RoomJoinAckSchema>;
@@ -81,6 +85,8 @@ export type RoomJoinAck = z.infer<typeof RoomJoinAckSchema>;
 export const RoomRejoinPayloadSchema = z.object({
   roomCode: z.string().trim().toUpperCase().length(4),
   playerId: z.string().min(1),
+  /** v1.4: player ids are public (room:state), so the token is what proves the seat is yours. */
+  sessionToken: z.string().min(16).max(128),
 });
 export type RoomRejoinPayload = z.infer<typeof RoomRejoinPayloadSchema>;
 

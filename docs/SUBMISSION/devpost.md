@@ -1,56 +1,84 @@
-# Blind Build — Devpost Submission Draft
+# Blind Build: Devpost submission draft
 
-> Replace `[PENDING Playtest 2 on Dec 27 — do not invent numbers]` before submitting.
+> Before submitting, replace every `[PENDING …]` marker. Never fill one with a guess.
+
+**Tagline:** Say it so they can build it. A two-player English speaking game where you only score if your partner understands you.
 
 ## Inspiration
 
-English learners in Vietnam and Southeast Asia often pass grammar tests and still freeze when giving real-time spoken instructions. On the 2026 EF English Proficiency Index, Vietnam scored 532 in reading and 548 in writing, but only 440 in listening.
+Many English learners in Vietnam pass written tests and still struggle to give spoken instructions in real time. On the 2026 EF English Proficiency Index, Vietnam scored 532 in reading and 548 in writing, but 440 in listening.
 
-Teachers have used **barrier games** for decades to train this skill: two students sit behind a divider, one describes a picture, and the other builds it. The activity works, but one teacher cannot listen to 15 pairs at once and quote back the phrase behind each mistake. Blind Build automates the scoring and turns each conversation into attributed feedback.
+Teachers already have an activity for this: the barrier game. Two students sit behind a divider, one describes a picture and the other builds it. It works, but one teacher can't listen to 15 pairs at once and tell each pair which phrase caused the mix-up. We wanted the game to do the marking and the feedback, so the teacher can teach.
 
 ## What it does
 
-Blind Build is a two-player browser speaking game with no student accounts:
+Two players open a link in the browser. No accounts, just a display name and a 4-letter room code (or a QR code).
 
-- **Describer** sees a finished top-down room (bedroom, classroom, kitchen, living room, hotel lobby, or hospital ward).
-- **Builder** sees the empty floor with fixed anchors (door, window, rug) and a tray containing distractors such as a red lamp and a blue lamp.
-- Players talk over a built-in peer-to-peer voice call (WebRTC, no audio stored), so they can play from different places. Each player's words are transcribed on their own device with Chrome's Web Speech API (push-to-talk default), and a typed chat fallback is always visible.
-- When the Builder clicks **Done**, both rooms reveal side by side, overlay with color-blind-safe badges and arrows, and display a deterministic score out of 100.
-- The debrief links each mistake to verbatim quotes: _"You said 'beside the bed' — try 'to the left of the bed' because 'beside' doesn't say which side."_
-- Players swap roles next round and can toggle **VI hints** for Vietnamese vocabulary glosses.
-- Teachers create a class code (no student logins) to see class-wide error breakdowns, student scores by role, round replays, and rule-based lesson suggestions.
-
-Audio is never recorded or stored. Public replay endpoints redact transcripts unless opened by a participant or teacher key.
+- The **Describer** sees a finished top-down room: a bedroom, classroom, kitchen, living room, hotel lobby or hospital ward.
+- The **Builder** sees an empty floor with fixed anchors (window, door, rug) and a tray that includes look-alike distractors, such as a red lamp and a blue lamp, so colour and position words matter.
+- The game opens a peer-to-peer voice call between the two players, so they can play from different rooms. Each player's speech is transcribed on their own device with the browser's speech recognition (push-to-talk), and typing always works as a fallback.
+- The server never sends the target room to the Builder before the reveal. The Describer only sees "Partner has placed N objects".
+- When the Builder clicks **Done**, both rooms are overlaid with ✓ / ~ / ✗ badges and arrows, and the build is scored out of 100 by deterministic rules.
+- The debrief links each mistake to what was actually said. In our demo round the Describer said "Put the red lamp beside the bed", the Builder put it on the wrong side, and the card says: **Try instead: "to the right of the bed"**, because "beside" doesn't say which side.
+- Players swap roles each round. A **VI hints** toggle shows Vietnamese glosses for the key phrases. From round 2 a badge shows the change from the last round.
+- Teachers create a class code (still no student logins). The dashboard shows what the class gets wrong most (for example left/right with a reference), scores split by role, round replays, a suggested next lesson, and a CSV export.
+- A plain-language privacy page lists what is stored and what isn't. Voice audio is never recorded or stored on our server.
+- It works on phones (landscape and portrait) and with a keyboard only (P places, arrows move, R rotates, Delete removes).
 
 ## How we built it
 
-- **Shared contract:** TypeScript (`strict: true`) across `shared/`, `server/`, and `client/` npm workspaces, with Zod validation on every Socket.IO payload and scene JSON.
-- **Role-filtered realtime server:** Node 22, Express, Socket.IO, and SQLite (`better-sqlite3`). One function (`publicStateFor`) omits `target` from Builder payloads before reveal and omits `build` arrays from Describer payloads during play.
-- **Deterministic scoring and attribution:** Pure TypeScript matches items by kind/color using minimum Chebyshev distance (plus swap refinement for red/blue swaps), scores **60% position + 40% relations**, and picks up to two verbatim quotes per error from a spatial-phrase lexicon.
-- **Template-first debrief:** With `LLM_ENABLED=true`, Anthropic's API rewrites wording strictly from `Evidence[]` so it cannot invent quotes. If disabled, slow (>8s), or invalid, a deterministic template debrief renders in the same UI.
-- **Original art:** React 18, Tailwind CSS, Zustand, Framer Motion, and 31 code-generated flat SVG furniture kinds rendered by one shared `<RoomCanvas>` so visuals and scoring match.
+- **One TypeScript contract** shared by `shared/`, `server/` and `client/` (npm workspaces, `strict` mode), with Zod validation on every socket payload and every scene file.
+- **Realtime server:** Node 22, Express, Socket.IO and SQLite (`better-sqlite3`). One function builds each player's view of the room, leaving out the target for the Builder and the live build for the Describer.
+- **Scoring and attribution in plain code, no AI:** objects are matched by kind and colour, then scored 60% on position and 40% on spatial relations (left of, in front of, on top of). Each error is linked to up to two quotes from the transcript, plus a tip from a small spatial-phrase lexicon that also catches likely mishearings ("lamb" for "lamp").
+- **Feedback text:** a built-in template writes the debrief by default, instantly and for free. Optionally, an LLM (Anthropic's API, or a local model through Ollama) can reword it, using only the quotes and errors the scorer found. If the model is off, slow or returns invalid output, the template is used. The local-model option is implemented and unit-tested, but we have not run it against a real model yet.
+- **Voice:** WebRTC audio between the two browsers, with signalling relayed through the game socket. STUN by default, optional TURN for strict networks.
+- **Client:** React 18, Vite, Tailwind CSS, Zustand and Framer Motion, with 31 original SVG furniture pieces drawn in code and rendered by one shared board component, so what players see is exactly what gets scored.
+- **Tests:** 63 shared and 64 server unit/integration tests, plus 8 Playwright end-to-end tests in real Chrome. These cover a full round, a check of raw WebSocket frames that the Builder never receives the target, reconnecting mid-round, the voice call (with a fake microphone), phone layouts and keyboard-only play.
 
 ## Challenges we ran into
 
-- **Preventing target leaks:** Enforcing role filtering in a single server broadcast module and asserting raw WebSocket frames with Playwright CDP tests.
-- **Fair scoring:** Distinguishing swapped colored pairs from whole-room mirrors required local pairwise swap refinement inside `matchInstances`.
-- **Demo reliability:** Because speech recognition varies by browser and room noise, push-to-talk and typed chat are built in from the start.
+- **Keeping the answer secret.** It is easy to leak the target in some state update. We put all filtering in one server function and wrote a test that reads the raw WebSocket frames the Builder receives.
+- **Fair scoring.** Early versions blamed a correctly placed bed when only the lamp next to it moved, and told a student who said "beside the bed" to say "to the right of the window". Both were fixed with regression tests. The second one we only found by playing a real round and reading the feedback.
+- **Speech in noisy rooms.** Browser speech recognition varies, so push-to-talk is the default and typing is always visible. An echo guard drops recognised speech that is really the partner's voice coming through the speakers.
+- **Free hosting.** The server has to stay connected for live games, so serverless hosting doesn't work. We run on Render's free plan, which sleeps when idle and resets saved data on restart (see limits below).
 
 ## Accomplishments that we're proud of
 
-- Automated classic classroom barrier games with zero AI in scoring.
-- Shipped 7 validated scenes (`tutorial` through `ward_b2`), 31 original SVG objects, and fairness simulations across 5 mistake patterns.
-- Built Playwright e2e coverage for full rounds, WebSocket target-leak checks, and mid-round reconnects.
-- Playtest results: `[PENDING Playtest 2 on Dec 27 — do not invent numbers]`.
+- A complete, playable game: lobby, live round, reveal, feedback, role swap, teacher dashboard and replays.
+- Scoring with no AI in it, so a score can be explained and reproduced.
+- Feedback that quotes the student's own words and gives a specific phrase to try next.
+- 7 scenes from A2 to B2 and 31 original SVG objects.
+- Playtest results: `[PENDING: number of pairs, rounds played, average score in round 1 vs round 3]`.
+- Survey: `[PENDING: average "useful" rating out of 5 and share who would play again]`.
 
 ## What we learned
 
-- Keeping the LLM as a wording layer over deterministic evidence makes feedback honest, testable, and safe offline.
-- Clear orientation cues (_"BACK WALL"_ vs _"FRONT (door side)"_, screen-relative left/right) matter as much as the scoring formula.
-- Playtest quotes and R1→R3 score delta: `[PENDING Playtest 2 on Dec 27 — do not invent numbers]`.
+- Keeping AI as an optional wording layer on top of deterministic evidence makes the feedback honest and testable, and the game still works with no AI at all.
+- Small orientation details ("BACK WALL", "FRONT (door side)", left and right meaning left and right on the screen) matter as much as the scoring formula.
+- Playing the game ourselves found bugs that tests didn't, such as a misleading anchor in the feedback and a transcript that disappeared after a page reload.
+- From playtests: `[PENDING: one or two things testers told us, quoted only with their consent]`.
+
+## Known limits
+
+- On Render's free plan the site sleeps after 15 minutes without traffic, and the first visit then takes about a minute. Saved data (class history, playtest surveys) resets whenever the server restarts or redeploys. Live games are not affected, and the demo class is recreated on every start.
+- The deployed site uses the template feedback. A local AI model can only run on the operator's own computer, and that option hasn't been tested with a real model.
+- Without a TURN relay, the voice call can fail on some school and mobile networks. Players can then use a phone call and keep playing; typing always works.
+- Speech recognition works best in Chrome. In Chrome, the audio is processed by Google's speech service (this is stated on the privacy page).
 
 ## What's next
 
-- Pilot A2/B1/B2 lesson packs and the teacher dashboard with English centers in Ho Chi Minh City.
-- Add workplace packs for hotel front desks, call centers, and nursing handovers.
-- Explore a roadmap **"real table" CV mode** where a phone camera grades physical blocks in a classroom.
+- Pilot the A2/B1/B2 lesson packs and the teacher dashboard with English centres in Ho Chi Minh City.
+- Workplace packs for hotel front desks, call centres and nursing handovers (the hotel lobby and ward scenes are early previews).
+- Teacher-made scenes, a full Vietnamese interface, and a database that keeps class history across restarts.
+- A "real table" mode where a phone camera checks physical blocks on a desk.
+
+## Built with
+
+TypeScript · Node.js · Express · Socket.IO · SQLite (better-sqlite3) · React · Vite · Tailwind CSS · Zustand · Framer Motion · Zod · WebRTC · Web Speech API · Anthropic API (optional) · Ollama (optional) · Vitest · Playwright · Render
+
+## Links
+
+- Live demo: `[PENDING: Render URL]`
+- Code: `[PENDING: GitHub URL]`
+- Video: `[PENDING: YouTube/Vimeo URL]`
+- Pitch deck: `[PENDING: deck link or PDF]`

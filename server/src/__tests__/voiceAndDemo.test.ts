@@ -201,6 +201,16 @@ describe("v1.3: score history, survey, join brute-force guard", () => {
     );
     expect(ack.ok).toBe(true);
 
+    // A made-up round id is refused, so one player can't stuff the survey numbers.
+    const bogus = await new Promise<SurveySubmitAck>((r) =>
+      a.emit(
+        CLIENT_EVENTS.SURVEY_SUBMIT,
+        { roundId: "not-a-round", useful: 5, playAgain: true },
+        r,
+      ),
+    );
+    expect(bogus.ok).toBe(false);
+
     const report = buildPlaytestReport(server.repo.db);
     expect(report.rounds).toBe(2);
     expect(report.survey).toMatchObject({ n: 1, meanUseful: 4, playAgainShare: 100 });

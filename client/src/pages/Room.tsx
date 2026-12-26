@@ -277,6 +277,12 @@ export function Room() {
   useEffect(() => {
     if (phase !== "playing" || role !== "builder") return;
     const onKeyDown = (e: KeyboardEvent) => {
+      // Leave browser shortcuts alone (Ctrl/Cmd+P print, Ctrl+R reload...), and don't act
+      // behind the "Done?" dialog.
+      if (e.ctrlKey || e.metaKey || e.altKey || confirmDoneOpen) {
+        if (e.key === "Escape") setConfirmDoneOpen(false);
+        return;
+      }
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -318,7 +324,15 @@ export function Room() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [phase, role, selectedPlaced, handleRotateSelected, handleRemoveSelected, tryCommitPlacement]);
+  }, [
+    phase,
+    role,
+    selectedPlaced,
+    handleRotateSelected,
+    handleRemoveSelected,
+    tryCommitPlacement,
+    confirmDoneOpen,
+  ]);
 
   // Global pointer tracking for smooth drag-and-drop across tray -> SVG canvas
   useEffect(() => {
