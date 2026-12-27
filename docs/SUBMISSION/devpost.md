@@ -74,7 +74,7 @@ Two players open a link in the browser. No accounts, just a display name and a 4
 Prices are planned and will be validated in pilots. We claim no paying customers yet.
 
 - **Free for students and pairs:** unlimited games with starter scenes and no accounts. Students bring it into class, which drives teacher adoption.
-- **Centre and school plan (main revenue):** an estimated US$2–4 per student per month, billed to the centre. It includes CEFR A2–B2 scene packs, the teacher dashboard, replays, CSV export and suggested lessons. One teacher class stays free.
+- **Centre and school plan (main revenue):** an estimated US$2–4 per student per month, billed to the centre per class. It includes CEFR A2–B2 scene packs, the teacher dashboard, replays, CSV export and suggested lessons. One teacher class stays free.
 - **Workplace English packs:** B2B licences for hotel front desks, nursing handovers and call centres, where unclear spoken instructions cost money. Hotel lobby and hospital ward scenes already exist as previews.
 - **Custom scenes** for a chain's own curriculum. A scene is one validated JSON file, so these are cheap to deliver.
 - **Why it scales:** there is no AI cost per round (scoring is code and feedback is a template by default), voice runs peer-to-peer and never touches our servers, there are no installs or student accounts, and new content is just JSON. The MVP runs on a free hosting plan.

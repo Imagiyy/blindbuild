@@ -18,7 +18,7 @@ Vietnamese learners read and write English far better than they understand it wh
 ## Revenue streams (planned)
 
 1. **Free tier:** students and pairs play starter scenes without limits, and one teacher class gets the basic dashboard.
-2. **Centre plan (main revenue):** an estimated **$2–4 per student per month**, billed to the centre. It includes all CEFR scene packs, the full teacher dashboard, round replays, CSV export and suggested lessons.
+2. **Centre plan (main revenue):** an estimated **$2–4 per student per month**, billed to the centre per class. It includes all CEFR scene packs, the full teacher dashboard, round replays, CSV export and suggested lessons.
 3. **Workplace packs:** annual B2B licences per site for industry scene packs, priced per seat.
 4. **Custom scenes:** paid scene authoring for a chain's own curriculum. A scene is one validated JSON file, so this is cheap for us to deliver.
 

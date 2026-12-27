@@ -10,7 +10,7 @@
 
 Vietnamese learners read and write English far better than they understand it spoken (EF EPI 2026: reading 532, writing 548, listening 440). Teachers use barrier games to practise spoken instructions, but can't listen to 15 pairs at once. Blind Build runs the game in the browser, scores every build the same way every time, and shows each pair the exact words that caused each mistake.
 
-It's free for students. English centres and schools pay per student for levelled scene packs and the teacher dashboard (planned at US$2–4 per student per month, to be validated in pilots), and workplace packs (hotel, nursing, call centre) follow. Scoring needs no AI and voice is peer-to-peer, so each extra game costs almost nothing to run. Details: [business model](docs/SUBMISSION/business_model.md).
+It's free for students. English centres and schools pay per student for levelled scene packs and the teacher dashboard (planned at US$2–4 per student per month, billed per class, to be validated in pilots), and workplace packs (hotel, nursing, call centre) follow. Scoring needs no AI and voice is peer-to-peer, so each extra game costs almost nothing to run. Details: [business model](docs/SUBMISSION/business_model.md).
 
 ![Blind Build home screen](docs/screens/home.png)
 
