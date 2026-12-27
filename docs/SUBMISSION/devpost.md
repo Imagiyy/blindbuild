@@ -1,6 +1,4 @@
-# Blind Build: Devpost submission draft
-
-> Before submitting, replace every `[PENDING …]` marker. Never fill one with a guess.
+# Blind Build: Devpost submission
 
 **Tagline:** Say it so they can build it. A two-player English speaking game where you only score if your partner understands you.
 
@@ -33,7 +31,8 @@ Two players open a link in the browser. No accounts, just a display name and a 4
 - **Feedback text:** a built-in template writes the debrief by default, instantly and for free. Optionally, an LLM (Anthropic's API, or a local model through Ollama) can reword it, using only the quotes and errors the scorer found. If the model is off, slow or returns invalid output, the template is used. The local-model option is implemented and unit-tested, but we have not run it against a real model yet.
 - **Voice:** WebRTC audio between the two browsers, with signalling relayed through the game socket. STUN by default, optional TURN for strict networks.
 - **Client:** React 18, Vite, Tailwind CSS, Zustand and Framer Motion, with 31 original SVG furniture pieces drawn in code and rendered by one shared board component, so what players see is exactly what gets scored.
-- **Tests:** 63 shared and 64 server unit/integration tests, plus 8 Playwright end-to-end tests in real Chrome. These cover a full round, a check of raw WebSocket frames that the Builder never receives the target, reconnecting mid-round, the voice call (with a fake microphone), phone layouts and keyboard-only play.
+- **Tests:** 64 shared and 64 server unit/integration tests, plus 10 Playwright end-to-end tests in real Chrome. These cover a full round, a check of raw WebSocket frames that the Builder never receives the target, reconnecting mid-round, the voice call (including recovery after a reload, with a fake microphone), the teacher key staying out of URLs, phone layouts and keyboard-only play.
+- **Security hardening before public launch:** secret per-player rejoin tokens (player ids alone can't take a seat), rate limits on room creation, chat and surveys, room and spectator caps, proxy-safe IP handling, security headers, and teacher keys kept in the URL fragment so they never reach server logs.
 
 ## Challenges we ran into
 
@@ -48,15 +47,14 @@ Two players open a link in the browser. No accounts, just a display name and a 4
 - Scoring with no AI in it, so a score can be explained and reproduced.
 - Feedback that quotes the student's own words and gives a specific phrase to try next.
 - 7 scenes from A2 to B2 and 31 original SVG objects.
-- Playtest results: `[PENDING: number of pairs, rounds played, average score in round 1 vs round 3]`.
-- Survey: `[PENDING: average "useful" rating out of 5 and share who would play again]`.
+- Measurement built in from day one: the app records each pair's score change from round to round, asks a two-question survey after round 3, and exports a playtest report, so classroom pilots produce evidence rather than anecdotes.
 
 ## What we learned
 
 - Keeping AI as an optional wording layer on top of deterministic evidence makes the feedback honest and testable, and the game still works with no AI at all.
 - Small orientation details ("BACK WALL", "FRONT (door side)", left and right meaning left and right on the screen) matter as much as the scoring formula.
 - Playing the game ourselves found bugs that tests didn't, such as a misleading anchor in the feedback and a transcript that disappeared after a page reload.
-- From playtests: `[PENDING: one or two things testers told us, quoted only with their consent]`.
+- Honest validation matters: the engineering is proven by tests anyone can run, but learning gains and willingness to pay still have to be shown in classrooms. That is what our playtest kit and pilots are for.
 
 ## Known limits
 
@@ -64,6 +62,23 @@ Two players open a link in the browser. No accounts, just a display name and a 4
 - The deployed site uses the template feedback. A local AI model can only run on the operator's own computer, and that option hasn't been tested with a real model.
 - Without a TURN relay, the voice call can fail on some school and mobile networks. Players can then use a phone call and keep playing; typing always works.
 - Speech recognition works best in Chrome. In Chrome, the audio is processed by Google's speech service (this is stated on the privacy page).
+
+## Market
+
+- **The need:** on the EF English Proficiency Index 2026, Vietnam scored 532 in reading and 548 in writing, but 440 in listening. Spoken communication is the skill learners, parents and employers pay to fix.
+- **Size:** the Asia-Pacific online language learning market is projected at about US$13.9B by 2030, up from US$4.83B in 2024 (Grand View Research). Vietnam's digital English learning market is projected to grow from about US$38.5M in 2024 to US$120.6M by 2033 (IMARC Group).
+- **Beachhead:** English centres in Ho Chi Minh City and Hanoi. Chains are large: VUS alone runs 73 campuses, so one chain contract covers dozens of classrooms.
+
+## Business model
+
+Prices are planned and will be validated in pilots. We claim no paying customers yet.
+
+- **Free for students and pairs:** unlimited games with starter scenes and no accounts. Students bring it into class, which drives teacher adoption.
+- **Centre and school plan (main revenue):** an estimated US$2–4 per student per month, billed to the centre. It includes CEFR A2–B2 scene packs, the teacher dashboard, replays, CSV export and suggested lessons. One teacher class stays free.
+- **Workplace English packs:** B2B licences for hotel front desks, nursing handovers and call centres, where unclear spoken instructions cost money. Hotel lobby and hospital ward scenes already exist as previews.
+- **Custom scenes** for a chain's own curriculum. A scene is one validated JSON file, so these are cheap to deliver.
+- **Why it scales:** there is no AI cost per round (scoring is code and feedback is a template by default), voice runs peer-to-peer and never touches our servers, there are no installs or student accounts, and new content is just JSON. The MVP runs on a free hosting plan.
+- **Go-to-market:** classroom playtests, then free pilots with 2–3 Ho Chi Minh City centres in Q1–Q2 2027, converting to paid plans chain by chain. Full plan: `docs/SUBMISSION/business_model.md`.
 
 ## What's next
 
@@ -78,7 +93,11 @@ TypeScript · Node.js · Express · Socket.IO · SQLite (better-sqlite3) · Reac
 
 ## Links
 
-- Live demo: `[PENDING: Render URL]`
-- Code: `[PENDING: GitHub URL]`
-- Video: `[PENDING: YouTube/Vimeo URL]`
-- Pitch deck: `[PENDING: deck link or PDF]`
+- **Code:** https://github.com/Imagiyy/blindbuild
+- **Pitch deck:** `docs/SUBMISSION/pitch-deck.pdf` in the repository (also attached to this submission)
+- **Demo video:** attached in this submission's video field
+- **Run it yourself:** `npm i && npm run build && npm run seed:demo && npm start`, then open http://localhost:3000. A one-click Render blueprint (`render.yaml`) is included.
+
+## Credits, licences and ownership
+
+All third-party libraries, services, data sources and tools are listed in `THIRD_PARTY_NOTICES.md`: 142 open-source runtime packages (all MIT, ISC, Apache-2.0, BSD or Unlicense), browser APIs, Google Fonts, optional AI providers, and the market and proficiency sources above. We used AI coding assistants (Claude Code and Google Antigravity) during development. All artwork and scenes are original. The project is the author's original work, all rights reserved (see `LICENSE`).

@@ -1,0 +1,22 @@
+Copyright (c) 2026 Imagiyy (https://github.com/Imagiyy). All rights reserved.
+
+Blind Build, including its source code, scenes, artwork, scoring rules and
+documentation, is the original work of its author, who retains all ownership
+and intellectual property rights.
+
+Permission is granted to the organisers and judges of the Agora Edtech Sprint
+(HCM) hackathon, and to anyone reviewing this repository, to view, download,
+build and run the software for evaluation and personal, non-commercial review.
+
+No other right is granted. Copying, modifying, redistributing, sublicensing or
+using this software or its content for commercial purposes requires the
+author's prior written permission.
+
+Third-party components remain under their own licences; see
+THIRD_PARTY_NOTICES.md.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF
+OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.

@@ -2,7 +2,15 @@
 
 **Say it so they can build it.** A two-player English speaking game where you only score if your partner actually understands your instructions.
 
-> **Status:** Complete Hackathon MVP (**tag `m2`**, Agora Edtech Sprint HCM, Dec 2026). All 6 lanes (A–F) are merged, wired end-to-end, and passing **107/107** unit/integration tests + **3/3** Playwright E2E specs (including live WebSocket zero-target-leak security check).
+> **Status:** Working MVP for the **Agora Edtech Sprint (HCM)**, Dec 2026. **128** unit/integration tests and **10** Playwright end-to-end tests pass, including a live WebSocket check that the Builder never receives the target.
+
+**Submission materials:** [Devpost write-up](docs/SUBMISSION/devpost.md) · [Pitch deck (PDF)](docs/SUBMISSION/pitch-deck.pdf) · [Business model](docs/SUBMISSION/business_model.md) · [Video script](docs/SUBMISSION/video_script.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Licence](LICENSE)
+
+## The problem and the business
+
+Vietnamese learners read and write English far better than they understand it spoken (EF EPI 2026: reading 532, writing 548, listening 440). Teachers use barrier games to practise spoken instructions, but can't listen to 15 pairs at once. Blind Build runs the game in the browser, scores every build the same way every time, and shows each pair the exact words that caused each mistake.
+
+It's free for students. English centres and schools pay per student for levelled scene packs and the teacher dashboard (planned at US$2–4 per student per month, to be validated in pilots), and workplace packs (hotel, nursing, call centre) follow. Scoring needs no AI and voice is peer-to-peer, so each extra game costs almost nothing to run. Details: [business model](docs/SUBMISSION/business_model.md).
 
 ![Blind Build home screen](docs/screens/home.png)
 
@@ -144,7 +152,7 @@ flowchart LR
 - `shared/` — shared TypeScript types, Zod schemas, Socket.IO event contract, 31-kind object catalog, 7 scene JSON files, deterministic scoring engine, and utterance attribution.
 - `server/` — Express HTTP server, Socket.IO game controller, room state machine, build validator, role filtering, SQLite repository, `/api/rounds/:id` replay route, `/api/teacher/*` dashboard API, `scripts/seedDemo.ts`, and `debrief/` (Anthropic SDK + template fallback + golden fixtures).
 - `client/` — React 18 SPA with React Router, Zustand store, `<RoomCanvas>` renderer, original SVG art library, reveal sequence (`framer-motion`), `speech/` (Web Speech API + typed fallback), `debrief/` cards, `teacher/` dashboard + replay views, and i18n/VI hints.
-- `e2e/` — Playwright end-to-end tests covering a full round, WebSocket target-leak prevention, and mid-round reconnect recovery.
+- `e2e/` — Playwright end-to-end tests covering a full round, WebSocket target-leak prevention, mid-round reconnect recovery, voice (including after a reload), the teacher key staying out of URLs, phone layouts and keyboard-only play.
 
 ## Scoring & attribution
 
@@ -207,5 +215,8 @@ docker run --rm -p 3000:3000 \
 - Classroom technique origin: **barrier games** (classic ESL/EFL information-gap communicative task). Blind Build's contribution is deterministic automated scoring paired with transcript-attributed feedback.
 - All furniture and fixture SVG artwork in `client/src/art/` is original code-generated vector art.
 - Display/UI fonts loaded via Google Fonts: Fredoka and Inter (SIL Open Font License).
-- Key open-source dependencies: React, Vite, Tailwind CSS, Zustand, Framer Motion, Socket.IO, Express, `better-sqlite3`, Zod, `qrcode`, Vitest, and Playwright (see respective package licenses in `node_modules`).
-- Project license: _TBD by team before final public submission (e.g., MIT)._
+- Key open-source dependencies: React, React Router, Vite, Tailwind CSS, Zustand, Framer Motion, Socket.IO, Express, `better-sqlite3`, Zod, `qrcode`, Vitest and Playwright. The full list of all 142 runtime packages and their licences (all MIT, ISC, Apache-2.0, BSD or Unlicense), plus services, data sources and tools, is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+- Browser APIs: Web Speech API (in Chrome, processed by Google's speech service) and WebRTC; Google's public STUN server by default.
+- Market and proficiency data: EF English Proficiency Index 2026, Grand View Research, IMARC Group, VUS.
+- Development tools: AI coding assistants (Claude Code by Anthropic and Google Antigravity) were used during development.
+- **Licence:** © 2026 Imagiyy. All rights reserved. Judges and reviewers may view, build and run it for evaluation; see [`LICENSE`](LICENSE).

@@ -144,3 +144,11 @@ Append-only coordination log across lanes.
 - **react-router-dom 6.28 → 7.18.8** (client). No code changes; the app only uses `BrowserRouter`/`Routes`/`Link`/hooks, which are the same in v7.
 - `npm audit --omit=dev`: 0 vulnerabilities. Client main chunk is about 58 kB bigger (346 → 404 kB raw). Vite prints harmless Rollup warnings about `@__PURE__` comments inside zod.
 - Checks: `npm run check` 64 + 64, format, build OK, e2e 10/10.
+
+### 2026-12-27 — Submission readiness (orchestrator)
+
+- Checked against the Devpost rules (problem, MVP, business model, description, repo, video, deck, third-party credits, IP).
+- Added `LICENSE` (all rights reserved; judges and reviewers may view, build and run it), `THIRD_PARTY_NOTICES.md` (all 142 runtime packages with licences, services, data sources, AI dev tools), `docs/SUBMISSION/business_model.md`, and `docs/SUBMISSION/pitch-deck.pdf` (13 slides).
+- `devpost.md`: Market and Business model sections, current test counts, security hardening, credits; every `[PENDING]` replaced with honest text (no invented playtest numbers).
+- Deck: corrected market figures (IMARC 2024→2033; VUS 73 campuses per vus.edu.vn), replaced the placeholder validation slide, added a Scalability slide, removed the "live URL" placeholder (no deployment yet).
+- Checks: `npm run check` 64 + 64, format OK.

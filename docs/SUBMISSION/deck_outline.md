@@ -1,5 +1,7 @@
 # Blind Build — Pitch Deck Outline (10 Slides)
 
+> **Superseded:** this was the planning outline. The final 13-slide deck is `docs/SUBMISSION/pitch-deck.pdf`.
+
 **Design notes:** Keep slides visual, high-contrast, and legible from the back of a room (matching the app's Fredoka + Inter flat chunky palette). Label all unverified assumptions explicitly as **"estimate"** and never invent traction numbers.
 
 ---

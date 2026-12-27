@@ -90,13 +90,12 @@ for the lamp stays the same as long as the lamp ends up on the bed's left.
 
 - **Screen:** Closing card: live URL, GitHub link, and three lines: `Free for pairs` · `Lesson packs for English centres` · `Next: workplace packs (hotel, nursing)`.
 - **Voiceover:** "Blind Build. Find a partner, open the link, and see if they can build what you say."
-- **On-screen text:** `[LIVE URL]` · `[GITHUB URL]`
+- **On-screen text:** github.com/Imagiyy/blindbuild
 
 ---
 
-## Placeholders to fill before recording
+## Links used in the video
 
-- `[LIVE URL]`: the Render URL after deploy.
-- `[GITHUB URL]`: the public repo link (check whether Devpost requires a public repo).
-- Optional playtest clip for the hook or the close: `[PENDING playtest clip, with the testers' consent]`. If you
-  have none, use the reveal shot as described; do not stage a "playtest" with scripted actors and call it real.
+- Code: https://github.com/Imagiyy/blindbuild (public).
+- The recorded demo runs the production build locally (`npm run build && npm run seed:demo && npm start`), so it doesn't depend on a hosted URL.
+- No playtest footage is used. Never stage a "playtest" with scripted actors and call it real.
