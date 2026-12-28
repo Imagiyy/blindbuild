@@ -158,3 +158,8 @@ Append-only coordination log across lanes.
 - Final video uses the developer's own recorded voiceover (3:05). Each scene was retimed to its spoken sentence: offline espeak-ng render of the script, MFCC + DTW alignment against the recording, start points snapped to pauses. No speech model downloaded.
 - `docs/SUBMISSION/video_script.md` now starts with the final narration and timings; the old shot list is kept as the planning draft.
 - `docs/DEMO_RUNBOOK.md` quick links filled in (local URLs, `#key=` teacher link, backup video path). `docs/DECISIONS.md` pending items resolved. `THIRD_PARTY_NOTICES.md` credits FFmpeg and eSpeak NG as video tools.
+
+### 2026-12-28 — Devpost draft filled (orchestrator)
+
+- Devpost project "Blind Build" filled: name, tagline, full write-up (repo paths as GitHub links), 15 tags, GitHub link, 6 captioned gallery images, pitch-deck PDF, and the demo video https://youtu.be/l_zVgdjtsqE.
+- README, `devpost.md`, `video_script.md` and `DEMO_RUNBOOK.md` now link the video.

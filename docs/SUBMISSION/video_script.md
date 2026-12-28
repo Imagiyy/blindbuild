@@ -8,6 +8,7 @@
 - **Footage:** one real round of the production build running locally (tutorial room, red lamp on the
   wrong side, scored 69/100), the teacher dashboard with the labelled demo class, a replay, and the privacy page.
   No playtest footage, no music, no stock clips.
+- **Watch:** https://youtu.be/l_zVgdjtsqE (YouTube, unlisted)
 - **Local file:** `submission/blindbuild-demo-voice.mp4` with `submission/blindbuild-demo-voice.srt` (kept out of git).
 
 ### Final narration with timings

@@ -4,7 +4,7 @@
 
 > **Status:** Working MVP for the **Agora Edtech Sprint (HCM)**, Dec 2026. **128** unit/integration tests and **10** Playwright end-to-end tests pass, including a live WebSocket check that the Builder never receives the target.
 
-**Submission materials:** [Devpost write-up](docs/SUBMISSION/devpost.md) · [Pitch deck (PDF)](docs/SUBMISSION/pitch-deck.pdf) · [Business model](docs/SUBMISSION/business_model.md) · [Video script](docs/SUBMISSION/video_script.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Licence](LICENSE)
+**Submission materials:** [Demo video (3:05)](https://youtu.be/l_zVgdjtsqE) · [Devpost write-up](docs/SUBMISSION/devpost.md) · [Pitch deck (PDF)](docs/SUBMISSION/pitch-deck.pdf) · [Business model](docs/SUBMISSION/business_model.md) · [Video script](docs/SUBMISSION/video_script.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Licence](LICENSE)
 
 ## The problem and the business
 

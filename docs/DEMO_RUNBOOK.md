@@ -75,4 +75,4 @@ Use this checklist before every live pitch, judging walkthrough, or recorded dem
 - Demo `?demo=1` entry: `http://localhost:3000/?demo=1`
 - Teacher dashboard (Demo class): `http://localhost:3000/teacher/demo-saigon-english-centre#key=demo-saigon-english-2026`
 - Code: https://github.com/Imagiyy/blindbuild
-- Backup video file: `submission/blindbuild-demo-voice.mp4` (kept out of git; the same video is linked on Devpost)
+- Backup video file: `submission/blindbuild-demo-voice.mp4` (kept out of git); online at https://youtu.be/l_zVgdjtsqE

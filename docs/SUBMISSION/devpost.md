@@ -95,7 +95,7 @@ TypeScript · Node.js · Express · Socket.IO · SQLite (better-sqlite3) · Reac
 
 - **Code:** https://github.com/Imagiyy/blindbuild
 - **Pitch deck:** `docs/SUBMISSION/pitch-deck.pdf` in the repository (also attached to this submission)
-- **Demo video:** attached in this submission's video field
+- **Demo video:** https://youtu.be/l_zVgdjtsqE
 - **Run it yourself:** `npm i && npm run build && npm run seed:demo && npm start`, then open http://localhost:3000. A one-click Render blueprint (`render.yaml`) is included.
 
 ## Credits, licences and ownership
