@@ -95,7 +95,7 @@ Never commit `.env` files or API keys.
 
 ### Free local AI debriefs (Ollama)
 
-No API key or credits needed. The model runs on your own machine, so this works for local play, LAN playtests and recording the demo; a free hosted server is too small to run it (the deployed site uses the template debrief).
+No API key or credits needed. The model runs on your own machine, so this works for local play, LAN playtests and recording the demo; a free hosted server is too small to run it (a hosted deployment uses the template debrief).
 
 ```bash
 # 1. Install Ollama from https://ollama.com, then:

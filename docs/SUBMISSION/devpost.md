@@ -39,7 +39,7 @@ Two players open a link in the browser. No accounts, just a display name and a 4
 - **Keeping the answer secret.** It is easy to leak the target in some state update. We put all filtering in one server function and wrote a test that reads the raw WebSocket frames the Builder receives.
 - **Fair scoring.** Early versions blamed a correctly placed bed when only the lamp next to it moved, and told a student who said "beside the bed" to say "to the right of the window". Both were fixed with regression tests. The second one we only found by playing a real round and reading the feedback.
 - **Speech in noisy rooms.** Browser speech recognition varies, so push-to-talk is the default and typing is always visible. An echo guard drops recognised speech that is really the partner's voice coming through the speakers.
-- **Free hosting.** The server has to stay connected for live games, so serverless hosting doesn't work. We run on Render's free plan, which sleeps when idle and resets saved data on restart (see limits below).
+- **Free hosting.** The server has to stay connected for live games, so serverless hosting doesn't work. It is set up for Render's free plan (`render.yaml`), which sleeps when idle and resets saved data on restart (see limits below). For judging, it runs locally with one command.
 
 ## Accomplishments that we're proud of
 
@@ -58,8 +58,8 @@ Two players open a link in the browser. No accounts, just a display name and a 4
 
 ## Known limits
 
-- On Render's free plan the site sleeps after 15 minutes without traffic, and the first visit then takes about a minute. Saved data (class history, playtest surveys) resets whenever the server restarts or redeploys. Live games are not affected, and the demo class is recreated on every start.
-- The deployed site uses the template feedback. A local AI model can only run on the operator's own computer, and that option hasn't been tested with a real model.
+- If hosted on Render's free plan, the site sleeps after 15 minutes without traffic, and the first visit then takes about a minute. Saved data (class history, playtest surveys) resets whenever the server restarts or redeploys. Live games are not affected, and the demo class is recreated on every start.
+- The default setup uses the template feedback. A local AI model can only run on the operator's own computer, and that option hasn't been tested with a real model.
 - Without a TURN relay, the voice call can fail on some school and mobile networks. Players can then use a phone call and keep playing; typing always works.
 - Speech recognition works best in Chrome. In Chrome, the audio is processed by Google's speech service (this is stated on the privacy page).
 
@@ -78,7 +78,7 @@ Prices are planned and will be validated in pilots. We claim no paying customers
 - **Workplace English packs:** B2B licences for hotel front desks, nursing handovers and call centres, where unclear spoken instructions cost money. Hotel lobby and hospital ward scenes already exist as previews.
 - **Custom scenes** for a chain's own curriculum. A scene is one validated JSON file, so these are cheap to deliver.
 - **Why it scales:** there is no AI cost per round (scoring is code and feedback is a template by default), voice runs peer-to-peer and never touches our servers, there are no installs or student accounts, and new content is just JSON. The MVP runs on a free hosting plan.
-- **Go-to-market:** classroom playtests, then free pilots with 2–3 Ho Chi Minh City centres in Q1–Q2 2027, converting to paid plans chain by chain. Full plan: `docs/SUBMISSION/business_model.md`.
+- **Go-to-market:** classroom playtests, then free pilots with 2–3 Ho Chi Minh City centres in Q1–Q2 2027, converting to paid plans chain by chain. Full plan: [business_model.md](https://github.com/Imagiyy/blindbuild/blob/main/docs/SUBMISSION/business_model.md).
 
 ## What's next
 
