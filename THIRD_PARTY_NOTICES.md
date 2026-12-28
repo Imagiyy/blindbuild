@@ -28,6 +28,8 @@ Blind Build is built on the open-source software, services and data listed below
 
 Built with TypeScript, Vite, Vitest, Playwright, ESLint and Prettier (all open source, development-only). The solo developer also used AI coding assistants during development: Claude Code (Anthropic) and Google Antigravity. All product decisions, design and the submitted code are the team's own work and responsibility.
 
+The demo video was recorded from the app in Chrome and edited with FFmpeg (LGPL/GPL, used as a standalone tool, not shipped). The voiceover is the developer's own recorded voice. eSpeak NG (GPL, standalone tool, not shipped) was used only offline to time the captions; it is not heard in the final video. No music or stock footage is used.
+
 ## Original assets
 
 All 31 furniture and fixture illustrations in `client/src/art/` are original vector art drawn in code for this project. Scenes in `shared/src/scenes/` are original.

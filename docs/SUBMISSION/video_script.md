@@ -1,6 +1,55 @@
-# Blind Build: demo video script (about 2:30)
+# Blind Build: demo video script
 
-Check the maximum video length on the Devpost rules page before you record. This script runs about 2:30.
+## Final video (as submitted)
+
+- **Length:** 3:05, 1600×900, H.264 + AAC. Burned-in captions throughout.
+- **Voiceover:** recorded by the developer, read from the narration below. Each scene of the screen
+  recording was retimed to match the spoken sentence (speed changes kept between 0.91× and 1.32×).
+- **Footage:** one real round of the production build running locally (tutorial room, red lamp on the
+  wrong side, scored 69/100), the teacher dashboard with the labelled demo class, a replay, and the privacy page.
+  No playtest footage, no music, no stock clips.
+- **Local file:** `submission/blindbuild-demo-voice.mp4` with `submission/blindbuild-demo-voice.srt` (kept out of git).
+
+### Final narration with timings
+
+| Time | Narration                                                                                                       |
+| ---- | --------------------------------------------------------------------------------------------------------------- |
+| 0:00 | Blind Build: say it so they can build it.                                                                       |
+| 0:03 | A two-player English speaking game, built for the Agora Edtech Sprint in Ho Chi Minh City.                      |
+| 0:10 | Vietnamese learners often read and write English well, but struggle to speak clear instructions.                |
+| 0:16 | The barrier game is a classroom staple: one student describes a picture, the other builds it.                   |
+| 0:22 | But one teacher can't hear fifteen pairs at once, or tell each pair which phrase went wrong.                    |
+| 0:30 | No accounts. Mai opens Blind Build and creates a game.                                                          |
+| 0:34 | The lobby shows a room code, a QR code and an invite link.                                                      |
+| 0:39 | Tuan joins from the link, and the game opens a peer-to-peer voice call between them.                            |
+| 0:45 | Mai, the Describer, sees the finished room. Tuan, the Builder, gets an empty floor.                             |
+| 0:52 | His tray has look-alike distractors, like a red lamp and a blue lamp, so colour words matter.                   |
+| 0:58 | Mai speaks or types: "Put the bed in the top left corner." Tuan places the bed.                                 |
+| 1:05 | "Put the red lamp beside the bed." Tuan puts it on the left side.                                               |
+| 1:10 | "There is a plant in the top right corner."                                                                     |
+| 1:13 | The server never sends Tuan the answer. Mai only sees how many objects he has placed.                           |
+| 1:20 | Tuan presses Done. Both rooms are revealed and overlaid.                                                        |
+| 1:24 | Green tick: spot on. Amber: close. Red cross: mismatch. The arrow shows where the lamp belonged.                |
+| 1:32 | 69 out of 100. The score comes from plain geometry rules, not AI, so the same board always gets the same score. |
+| 1:42 | The debrief links each mistake to the exact words that were said.                                               |
+| 1:47 | Mai said "beside the bed". Beside does not say which side. Try instead: "to the right of the bed".              |
+| 1:54 | The feedback comes from built-in templates: instant, explainable, and no AI bill per student.                   |
+| 2:01 | One click turns on Vietnamese hints for lower-level learners.                                                   |
+| 2:06 | Teachers create one class code. The dashboard shows the whole class and suggests the next lesson.               |
+| 2:13 | It shows what the class struggles with, like colour words and left and right, and the score trend.              |
+| 2:20 | Each student's results are split by role, and lesson packs add workplace rooms like a hotel lobby.              |
+| 2:27 | Any round can be replayed move by move, with error markers and a synced transcript.                             |
+| 2:34 | No student accounts or emails, and voice audio is never stored.                                                 |
+| 2:40 | Free for students, and a free teacher tier with one class.                                                      |
+| 2:45 | Schools and English centres pay per class per month. Pricing is planned, not final.                             |
+| 2:52 | Workplace English packs for hotels, nursing and call centres, sold to businesses.                               |
+| 2:58 | Find a partner, open the link, and see if they can build what you say.                                          |
+
+---
+
+## Planning script (earlier draft, about 2:30)
+
+The shot list below was the plan used to record the footage. The final narration above replaces its voiceover lines.
 Format: 1080p, 16:9, captions on every spoken quote, quiet music under the voiceover only.
 
 Every screen in this script exists in the app today and was checked on 2026-12-25. The one demo round below

@@ -26,7 +26,7 @@ Append-only log of architecture, product, and content decisions.
 
 ## Pending verification (from BUILD_BRIEF §1)
 
-- Confirm on Devpost: demo video max length, public repo requirement, remote participant eligibility.
+- Resolved 2026-12-28: the repo is public (https://github.com/Imagiyy/blindbuild) and the final demo video runs 3:05.
 
 ## 2026-12-24 — Lane A
 
@@ -62,7 +62,7 @@ Append-only log of architecture, product, and content decisions.
 
 - **Zero new dependencies:** Built custom accessible SVG charts (`ErrorBarChart`, `ScoreTrendChart`) and lightweight inline icons (`TeacherIcons.tsx`), reusing Lane B's `QrCode`, `RoomCanvas`, `GameHeader`, and `Icons` rather than adding charting/icon packages.
 - **Standalone teacher tables via `ensureTeacherTables(db)`:** Added `class_packs` and `class_meta` (`is_demo`) in `server/src/db/teacherQueries.ts` using `CREATE TABLE IF NOT EXISTS`, avoiding any edits to Lane A's `server/src/db/sqlite.ts`. `createTeacherRouter(repo)` uses `repo.db` directly.
-- **Strict key-based auth + uniform 401:** Protected `/api/teacher/classes/:id/*` endpoints accept `x-teacher-key` (or `?key=` query fallback for CSV downloads) and return `401` on missing/bad keys or unknown class IDs so existence is never leaked.
+- **Strict key-based auth + uniform 401:** Protected `/api/teacher/classes/:id/*` endpoints accept `x-teacher-key` (the `?key=` query fallback was removed on 2026-12-26; links now carry the key in the `#key=` fragment) and return `401` on missing/bad keys or unknown class IDs so existence is never leaked.
 - **CSV formula-injection neutralization:** `escapeCsvCell` prefixes any string cell starting with `=`, `+`, `-`, `@`, tab, or CR with `'` before RFC 4180 quoting.
 - **Lesson packs & Pro teasers:** Served `LESSON_PACKS` from the server (`starter_free`, `everyday_b1` Free; `hotel_pro`, `ward_pro` Pro teaser) with live scene metadata from `@bb/shared`, allowing one-click pack assignment from both the Suggested Next Lesson banner and the packs grid.
 - **Replay error markers derived from `moves`:** Because `scoreBuild()` does not mutate `error.lastMoveT`, `Replay.tsx` derives each non-missing error's timestamp from `score.perObject[].matchedTo` and the latest matching `MoveEvent` (falling back to `error.lastMoveT` when present), and opens at the finished round so markers/diff are immediately visible while Play restarts from `0:00`.

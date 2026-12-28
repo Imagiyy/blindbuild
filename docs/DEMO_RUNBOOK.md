@@ -14,7 +14,7 @@ Use this checklist before every live pitch, judging walkthrough, or recorded dem
    - `LLM_ENABLED=true` and `ANTHROPIC_API_KEY` set if demoing live AI phrasing.
    - If the venue Wi-Fi is flaky or API latency is noticeable, switch `LLM_ENABLED=false` (or let the 8s timeout fall back to template debriefs automatically).
 4. Optional seed check (once Lane E lands `seed:demo`):
-   - Pre-seed a demo class via `npm run seed:demo` and bookmark the printed teacher URL (`/teacher/<classId>?key=<secret>`).
+   - Pre-seed a demo class via `npm run seed:demo` and bookmark the printed teacher URL (`/teacher/<classId>#key=<secret>`).
 
 ## 2. Two-device / two-profile setup
 
@@ -70,8 +70,9 @@ Use this checklist before every live pitch, judging walkthrough, or recorded dem
 
 ## 7. Quick links sheet (fill before pitch)
 
-- Live app: `https://________________.onrender.com`
-- Demo `?demo=1` entry: `https://________________.onrender.com/?demo=1`
-- Teacher dashboard (Demo class): `https://________________.onrender.com/teacher/________?key=________`
-- Backup local command: `cd /path/to/blindbuild && LLM_ENABLED=false npm start`
-- Backup video file: `________________.mp4`
+- Live app: not deployed for the submission. Run it locally (below), or deploy with `render.yaml` (see `docs/FREE_HOSTING.md`).
+- Local app: `npm i && npm run build && npm run seed:demo && npm start`, then open `http://localhost:3000`
+- Demo `?demo=1` entry: `http://localhost:3000/?demo=1`
+- Teacher dashboard (Demo class): `http://localhost:3000/teacher/demo-saigon-english-centre#key=demo-saigon-english-2026`
+- Code: https://github.com/Imagiyy/blindbuild
+- Backup video file: `submission/blindbuild-demo-voice.mp4` (kept out of git; the same video is linked on Devpost)

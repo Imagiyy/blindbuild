@@ -152,3 +152,9 @@ Append-only coordination log across lanes.
 - `devpost.md`: Market and Business model sections, current test counts, security hardening, credits; every `[PENDING]` replaced with honest text (no invented playtest numbers).
 - Deck: corrected market figures (IMARC 2024→2033; VUS 73 campuses per vus.edu.vn), replaced the placeholder validation slide, added a Scalability slide, removed the "live URL" placeholder (no deployment yet).
 - Checks: `npm run check` 64 + 64, format OK.
+
+### 2026-12-28 — Final demo video (orchestrator)
+
+- Final video uses the developer's own recorded voiceover (3:05). Each scene was retimed to its spoken sentence: offline espeak-ng render of the script, MFCC + DTW alignment against the recording, start points snapped to pauses. No speech model downloaded.
+- `docs/SUBMISSION/video_script.md` now starts with the final narration and timings; the old shot list is kept as the planning draft.
+- `docs/DEMO_RUNBOOK.md` quick links filled in (local URLs, `#key=` teacher link, backup video path). `docs/DECISIONS.md` pending items resolved. `THIRD_PARTY_NOTICES.md` credits FFmpeg and eSpeak NG as video tools.
